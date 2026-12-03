@@ -1,0 +1,58 @@
+# Early Planning & Architecture Decision Log (`thecloudpundit.com`)
+
+> **Purpose:** Durable, **PII-free** record of key platform, CMS, hosting, Git, and privacy decisions made during Milestone `M1` planning — so future sessions (Antigravity and Kiro) understand *why* each choice was made without relying on ephemeral chat logs.
+
+---
+
+## 1. Platform & CMS Decisions
+
+1. **Migrating Off Hashnode to Git-Owned MDX + Keystatic (`/keystatic`):**
+   - **Why leave Hashnode:** Per [Hashnode's pricing page](https://hashnode.com/pricing) (checked 2026-12-02), custom domains and agent write access (MCP, CLI, GraphQL API) are **Hashnode Pro** features at `$5/mo` per seat. The earlier claim of free custom domains in 2022-2023 and a June 2026 Pro launch date came from an unverified search summary and is not relied on.
+   - **Solution:** Store all posts as plain `.mdx` files in a private GitHub repository. AI agents write for free via the official **GitHub MCP server** (opening Draft PRs), while human visual editing works for free via **Keystatic** at `/keystatic`.
+2. **Next.js App Router over Astro / Hugo:**
+   - Evaluated **Astro + Keystatic**, **Hugo**, and **Next.js App Router + Keystatic**.
+   - Selected **Next.js App Router (TypeScript) + Tailwind CSS v4 + MDX (`next-mdx-remote/rsc`) + Keystatic** for:
+     - First-class Node.js SSR support for Keystatic's `/api/keystatic/[...params]` route handler on AWS Amplify Gen 3.
+     - Clean Route Group isolation (`(site)` SSG public pages vs. `(cms)` dynamic Keystatic UI).
+     - Built-in `next/og` dynamic OpenGraph social card generation.
+     - Portable, modern TypeScript stack with zero CMS database to maintain.
+   - **Next.js 16 Compatibility Note (Observed Dec 2026):** During Keystatic + Next.js 16 testing, Next.js 16's default `cacheComponents: true` and blocked `127.0.0.1` dev origin (`allowedDevOrigins`) caused `/keystatic` to render blank in the browser. Scaffold Next.js with `--no-cache-components` and configure `allowedDevOrigins` cleanly if testing via `127.0.0.1`.
+
+---
+
+## 2. Hosting, AWS & Git Decisions
+
+1. **Dedicated AWS Account + AWS Amplify Gen 3 Basic (`$0/mo`):**
+   - **Hosting Choice:** Selected **AWS Amplify Gen 3** (announced Nov 2026; see the [AWS announcement](https://aws.amazon.com/about-aws/whats-new/2026/11/reintroducing-aws-amplify-for-web-apps/)) over Vercel Hobby, Cloudflare Workers/Pages, and GitHub Pages:
+     - **GitHub Pages** cannot host live Keystatic GitHub-mode SSR routes (static HTML only).
+     - **Cloudflare Workers/Pages** runs V8 isolates (`workerd`) rather than Node.js, adding Node-compatibility and session/KV complexity for Keystatic OAuth.
+     - **AWS Amplify Gen 3 Basic** is permanently **`$0/mo`** (even inside an AWS Paid-plan account!) with 1M requests, 5 vCPU-hrs, 100 GB transfer, CloudFront CDN, PR Previews, and **pause-instead-of-bill behavior** (no unexpected overages; paused content delivery stops the site until next month). Builds and server renders share one compute pool. See `docs/architecture.md` Layer 3 for sources. Paid step-up is `$20/mo` flat (no per-seat fee).
+   - **Dedicated AWS Account:** Hosted in its own separate AWS account for clean blast-radius isolation, independent Amplify Basic free-tier quota, and strict domain unlinkability.
+   - **Declarative Config (`amplify.jsonc`):** Amplify Gen 3 uses `aws amplifygen3 local init` → `amplify.jsonc` (and `/.amplify/` in `.gitignore`), not legacy `amplify.yml`.
+   - **Multi-Profile AWS MCP:** Once this site's AWS CLI profile is created via `aws login --profile <name>`, add it to the space-separated `AWS_MCP_PROXY_PROFILES` list in both Antigravity and Kiro MCP configs so profiles never overwrite each other.
+2. **Git Object Format — Standard `sha1` Required for Amplify Gen 3 Git Integration:**
+   - **Empirical Finding (Dec 2, 2026):** Live A/B testing proved that while GitHub and Keystatic (GitHub App OAuth) accept `sha256` repos, **AWS Amplify Gen 3 Git-triggered deployments fail on `sha256` repos with `GIT_CLONE_FAILED` ("Request encountered an internal error") and produce zero CloudWatch build logs** (because the failure occurs during `git clone` before the build container starts). An identical Next.js app in a `sha1` control repo deployed cleanly on the first attempt (`HTTP 200`).
+   - **Decision:** Both the local repository and the private GitHub remote were initialized and verified as **`object-format=sha1`** before Commit #1.
+
+---
+
+## 3. Privacy, Anonymity & Newsletter Decisions
+
+1. **Strict Anonymity & Zero Cross-Site Correlation:**
+   - All public UI, RSS feeds, OpenGraph cards, and committed repository files use the anonymous brand persona **`The Cloud Pundit`** only — zero personal PII, zero AWS account IDs, and zero references to unrelated sites or projects.
+   - The GitHub repository stays **Private** (Amplify Gen 3, Keystatic, and GitHub MCP all work free on private repos).
+2. **Server-Side HTTP Basic Auth Gate on `/keystatic`:**
+   - Because Keystatic's GitHub-mode client bundle references the configured repo coordinates, production `/keystatic*` and `/api/keystatic*` routes are gated server-side via HTTP Basic Auth (`CMS_BASIC_AUTH_USER` / `CMS_BASIC_AUTH_PASS` in Amplify secrets) so unauthenticated visitors receive `401 Unauthorized` before any HTML or JS bundle is served.
+   - Name the production Keystatic GitHub App generically (e.g., `thecloudpundit-cms`), scoped exclusively to this single repository.
+3. **Provider-Agnostic Newsletter & CAN-SPAM Privacy:**
+   - Keep `NewsletterForm.tsx` 100% provider-agnostic (zero vendor SDKs; driven by `NEXT_PUBLIC_NEWSLETTER_*` env vars + full-content `/rss.xml`) so switching between Kit, Buttondown, Beehiiv, Follow.it, or a future AWS SES endpoint requires zero code changes.
+   - **Physical Mailing Address Guardrail:** Because CAN-SPAM requires a physical address in newsletter footers, never use a personal home address — select a provider offering a free substitute P.O. Box (e.g., Kit's free creator mailing address) and send from `@thecloudpundit.com`.
+   - Confirm **WHOIS privacy** is enabled on `thecloudpundit.com`, and detach the custom domain from Hashnode once Amplify DNS cutover completes.
+
+---
+
+## 4. Open Risks & Undecided Items (Recorded 2026-12-02)
+
+1. **Brand-name collision (unresolved):** `thecloudpundits.com` (plural) is a live cloud/AI/FinOps news site run by a registered company. It covers the same topics under a near-identical name, which can confuse SEO and invite trademark friction. Before investing in SEO, search the exact phrase "The Cloud Pundit" and check trademark databases, then decide whether to keep the brand.
+2. **Production Keystatic (`ADR-008`, Proposed):** Decide whether `/keystatic` ships to production or stays local-only. The spike in the roadmap provides the evidence.
+3. **Domain state:** `thecloudpundit.com` currently serves an empty Hashnode publication ("We haven't published yet"), so there is no content or URL set to migrate. Keep it until the Amplify DNS cutover.
