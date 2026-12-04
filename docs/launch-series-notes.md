@@ -37,8 +37,16 @@
 - **Controlled A/B Experiment — Git `sha256` vs. `sha1` (`2026-12-02`):**
   - GitHub and Keystatic GitHub App OAuth accept `sha256` repos, **but AWS Amplify Gen 3 Git-triggered deployments fail on `sha256` repos with `GIT_CLONE_FAILED` ("Request encountered an internal error") and zero CloudWatch build logs** (fails during `git clone` before the build container starts).
   - An identical Next.js app in a `sha1` control repo (`git init --object-format=sha1`) deployed cleanly (`HTTP 200`) on the first attempt.
-- **Next.js 16 + Keystatic Scaffold Note (`2026-12-03`):**
+- **Next.js 16.5 Scaffold & Build Gotchas (`2026-12-03`):**
   - Scaffold with `--no-cache-components`: Next.js 16's default `cacheComponents: true` and blocked `127.0.0.1` dev origins caused `/keystatic` to render blank in earlier tests.
+  - `tsc --noEmit` fails on fresh checkouts (`Cannot find name 'LayoutProps'`) because Next.js 16 generates route types into `.next/types/` — run `next typegen && tsc --noEmit` in `npm run typecheck`.
+  - Passing `--no-turbopack` to `create-next-app` had no visible effect in Next.js 16.5 (it still generates a `turbopack` block in `next.config.ts` and builds with Turbopack).
+  - `create-next-app` leaves `font-family: Arial, Helvetica, sans-serif;` on `body` in `globals.css`, silently overriding the loaded `Geist` font unless removed.
+- **Amplify Gen 3 `amplify.jsonc` & Runtime Notes:**
+  - Any non-empty setting in `amplify.jsonc` overrides values stored via `aws amplifygen3 app edit`.
+  - Keep `package.json`'s `build` script as plain `next build` — `@aws-amplifygen3/adapter-nextjs` runs `next build` internally (never point `output_directory` at `.next`).
+  - `aws amplifygen3 deploy` uploads local working-tree files directly and never exercises Git clone; only a push to a connected Git repository tests clone compatibility.
+  - Amplify Gen 3 cloud builds run on **Node 24** — verify builds on cloud even if your local dev machine runs a newer Node (e.g., Node 26).
 
 ---
 
@@ -89,3 +97,4 @@
 - **Single machine-local source of truth:** Global `~/.gemini/config/AGENTS.md` symlinked to `~/.kiro/steering/AGENTS.md`, overridden cleanly by repo-local [`AGENTS.md`](../AGENTS.md).
 - **AWS Agent Toolkit drift:** Auto-injected `aws-starter-rules.md` vs. `aws-agent-rules.md` after activating advanced features — verify rules don't go stale across tools.
 - **Multi-account AWS isolation:** Keep separate AWS CLI profiles (`--profile <name>`) and list them in space-separated `AWS_MCP_PROXY_PROFILES` across both Antigravity and Kiro MCP configs so separate AWS accounts never cross-contaminate.
+- **Third-party tool-injected `AGENTS.md` (Next.js 16.5):** Running `next dev` silently generates (and recreates on every run) a 17-line third-party `AGENTS.md` instructing coding agents to read `node_modules/next/dist/docs/` and follow CLI upgrade reminders. Disable it explicitly in `next.config.ts` with `agentRules: false` and `experimental: { agentUpgrade: false }` so tool-generated instructions never collide with owner-authored `AGENTS.md`.
