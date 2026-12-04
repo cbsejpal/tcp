@@ -12,6 +12,7 @@ npm run dev           # Start local dev server at http://localhost:3000
 npm run lint          # Run ESLint (Next.js Core Web Vitals + TypeScript)
 npm run typecheck     # Generate Next.js route types + strict tsc --noEmit
 npm run build         # Production build & static prerender check
+npm run verify:smoke  # Smoke-test / and /api/health (set BASE_URL for live deploys)
 ```
 
 ## Documentation Hub (`docs/`)
@@ -20,6 +21,7 @@ npm run build         # Production build & static prerender check
 - [`docs/project-structure-and-commands.md`](docs/project-structure-and-commands.md) — Exact scaffolding & verification commands plus a file-by-file walkthrough of the Next.js codebase (with Java/AWS mental models).
 - [`docs/blog-publishing-contract.md`](docs/blog-publishing-contract.md) — Canonical `content/blog/*.mdx` frontmatter contract, anonymization checklist, and GitHub MCP Draft PR publishing workflow.
 - [`docs/planning-decisions.md`](docs/planning-decisions.md) — Sanitized, durable record of key technical, hosting, CMS, and privacy decisions.
+- [`docs/launch-series-notes.md`](docs/launch-series-notes.md) — PII-free technical field notes and verified live metrics for Launch Series Parts 1–4.
 
 ## Shared AI Coding Conventions
 - [`AGENTS.md`](AGENTS.md) — Repo-local engineering, anonymity, and verification rules loaded natively by both **Antigravity** and **Kiro** (extending global machine-local conventions).

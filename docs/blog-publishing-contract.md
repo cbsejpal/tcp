@@ -78,9 +78,9 @@ AI agents writing via the **official GitHub MCP server** (configured with a Fine
 1. **Create a feature branch** from `main` named `post/<slug>` (never commit directly to `main`).
 2. **Write `content/blog/<slug>.mdx`** adhering strictly to Sections 1–4 above (plus any images in `public/images/blog/<slug>/`).
 3. **Open a Draft Pull Request** targeting `main` using the standard commit/PR format (`### What`, `### Why`, `### Testing`, `### References`, `### Notes/TODOs`).
-4. **Automated Gate:**
+4. **Automated Gate & Optional Preview:**
    - GitHub Actions CI runs `npm run check:content`, `npm run typecheck`, `npm run lint`, and `npm run build`.
-   - AWS Amplify Gen 3 automatically deploys an isolated **PR Preview URL** so the owner can inspect typography, code blocks, dark/light mode, and diagrams in the browser.
+   - When visual browser verification is needed before merge, the owner runs an on-demand **AWS Amplify Gen 3 CLI preview deploy** (`aws amplifygen3 deploy -e preview`) instead of auto-building every branch/PR push (conserving the Basic shared compute pool).
 5. **Owner Review & Publish:**
    - The owner optionally polishes prose in `/keystatic` (on the PR branch) or locally, then manually merges the PR into `main`.
    - Merging to `main` triggers Amplify Gen 3 production deployment, updates `/rss.xml`, and lets the connected RSS-to-email newsletter provider draft or deliver the issue.

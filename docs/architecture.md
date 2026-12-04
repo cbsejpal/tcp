@@ -18,7 +18,7 @@ flowchart LR
     subgraph AWS["Dedicated AWS Account — AWS Amplify Gen 3 Basic ($0/mo)"]
         Static["CloudFront CDN (SSG)\n/, /blog, /tags, /search, /rss.xml, OG"]
         SSR["Amplify SSR Runtime\n/keystatic & /api/keystatic/*"]
-        Preview["Amplify PR Previews\n(Live Review Before Merge)"]
+        Preview["Amplify Preview Env\n(On-Demand CLI Deploy)"]
     end
 
     subgraph Distribution["Public Distribution (Anonymous & Provider-Agnostic)"]
@@ -29,7 +29,7 @@ flowchart LR
     MCP -->|"Draft PR (Never pushes main)"| GH
     KS -->|"GitHub API Commit"| SSR
     SSR --> GH
-    GH -->|"PR Opened"| Preview
+    GH -.->|"Optional CLI Preview"| Preview
     GH -->|"Owner Merges to main"| Static
     GH -->|"Owner Merges to main"| SSR
     Static --> Web
@@ -54,18 +54,20 @@ flowchart LR
   - **Local development (`NODE_ENV === 'development'`):** `storage: { kind: 'local' }` writes `.mdx` files straight to disk with zero OAuth setup.
   - **Production (Amplify Gen 3):** `storage: { kind: 'github' }` (configured via env vars, never hardcoded personal handles) uses `/api/keystatic/[...params]/route.ts` with **`export const dynamic = 'force-dynamic'`** so Amplify Gen 3 executes it as a dynamic SSR route. *(Optional 1-line switch to free Keystatic Cloud if live editing on dynamic Amplify PR preview URLs is needed later.)*
 - **Server-Side HTTP Basic Auth Gate (`src/proxy.ts`):**
-  - Because Keystatic's GitHub-mode client bundle includes the repository coordinates, production requests to `/keystatic*` and `/api/keystatic*` pass through a server-side HTTP Basic Auth check (`CMS_BASIC_AUTH_USER` / `CMS_BASIC_AUTH_PASS` stored in Amplify environment secrets).
+  - Because Keystatic's GitHub-mode client bundle includes the repository coordinates and `@keystatic/core` hardcodes `/keystatic` as its base path, production requests to `/keystatic`, `/keystatic/:path*`, and `/api/keystatic/:path*` pass through a server-side HTTP Basic Auth check (`CMS_BASIC_AUTH_USER` / `CMS_BASIC_AUTH_PASS` stored as Amplify `--secret` env vars; fail-closed `503` if unset in production).
   - Next.js 16 renamed the `middleware` file convention to `proxy` (`middleware` is deprecated), so the gate lives in `src/proxy.ts`.
-  - Unauthenticated visitors immediately receive `401 Unauthorized` before any HTML or JS chunk is served. Both routes are also `noindex, nofollow` and excluded from `robots.ts` and `sitemap.ts`.
+  - Unauthenticated visitors immediately receive `401 Unauthorized` at the `Middleware` compute tier before any HTML/JS chunk is served or the `SSR` tier wakes up. Both routes are also `force-dynamic`, `noindex, nofollow`, and excluded from `robots.ts` and `sitemap.ts`.
+  - *Observed browser UX (RFC 7617):* Fresh browser sessions prompt for Basic Auth twice (once for `/keystatic/*` and once for `/api/keystatic/*` because browsers scope cached Basic Auth credentials by path prefix); once cached, the GitHub OAuth callback succeeds seamlessly.
 
 ### Layer 3 — Dedicated AWS Amplify Gen 3 Hosting (`$0/mo` Basic Plan)
 - **Tech:** AWS Amplify Gen 3 declared via `amplify.jsonc` (`aws amplifygen3 local init`) in its own **dedicated AWS account** (clean blast-radius and billing isolation).
-- **Cost & Quotas (`Last verified: 2026-12-02`):** Sources: [AWS Amplify pricing](https://aws.amazon.com/amplify/pricing/) (plan behavior) and a third-party summary of that page (numeric allowances, as of 2026-12-01). Re-check the official page before relying on the numbers.
-  - **Amplify Basic (`$0/mo`, never billed for Amplify itself, including on AWS Paid-plan accounts):** 1M CDN requests, 5 vCPU-hrs compute, 400 GB-hrs compute memory, 100 GB data transfer, 25 apps, 2 backends. AWS WAF managed rules and Shield Standard are included on every plan.
-  - **Shared compute pool:** Builds (including preview builds) and server renders draw from the same 5 vCPU-hrs and 400 GB-hrs. Every PR preview build and every production `/keystatic` request spends from it.
-  - **Hard-Pause Behavior (Basic):** Compute and content delivery both pause at the allowance until next month. Paused compute breaks server-rendered pages (such as `/keystatic`) and stops builds. Paused content delivery stops the whole site from serving, including cached static pages. Basic has no overage option.
-  - **Paid step-up:** Amplify Pro is `$20/mo` flat with no per-seat fee (100 vCPU-hrs, 1 TB transfer) and offers optional capped overages.
-  - **Not verified:** Free ACM certificate for custom domains. Confirm during the M2 deploy and DNS cutover.
+- **Cost & Quotas (`Last verified: 2026-12-03`):** Source: official [AWS Amplify Pricing and Spend Limits docs](https://docs.aws.amazon.com/amplify/latest/userguide/pricing.html).
+  - **Amplify Basic (`$0/mo`, never billed for Amplify itself, including on AWS Paid-plan accounts):** 1M CDN requests, 5 vCPU-hrs compute (`18,000` vCPU-seconds), 400 GB-hrs compute memory, 100 GB data transfer, 25 apps, 2 environments/app, 2 backends. AWS WAF managed rules (`KnownBadInputs`, `AmazonIpReputationList`, `CommonRuleSet`, `NoUserAgentBlock`) and Shield Standard are included on every plan.
+  - **Shared compute pool & deployment triggers:** Builds and server code (`ComputeType: SSR` + `ComputeType: Middleware`) draw from the same 5 vCPU-hrs and 400 GB-hrs pool. To conserve build compute, `production` auto-deploys on `main` pushes only, while `preview` has branch tracking cleared (`--git-branch ""`, CLI-only on-demand deploys via `aws amplifygen3 deploy -e preview`).
+  - **Separate Hard-Pause Behavior (Basic):** Compute and Content Delivery allowances are tracked **separately** (no overage option on Basic; resets on the 1st of each month). Exceeding compute (`5 vCPU-hrs` or `400 GB-hrs`) pauses **only** server-side compute (`/keystatic`, `/api/*`) and blocks new builds — **static CDN pages keep serving**. Exceeding Content Delivery (`1M` CDN requests or `100 GB` transfer) stops the entire website from serving until reset or upgrade.
+  - **Bot-Compute Early Warning:** Add a free CloudWatch Alarm (`$0/mo` within CloudWatch's 10-alarm free tier) on `AWS/AmplifyGen3` `ComputeDuration` (`ComputeType=Middleware`, `EnvironmentName=production`) once production Keystatic ships so abnormal `/keystatic` bot probing alerts early.
+  - **Paid step-up:** Amplify Pro is `$20/mo` flat with no per-seat fee (100 vCPU-hrs, 1,000 GB-hrs, 1M CDN requests, 1 TB transfer) and offers optional capped overages and custom WAF Web ACLs.
+  - **Not verified:** Free ACM certificate for custom domains (Confirm during DNS cutover). Note: CloudWatch Logs are billed separately beyond AWS's 5 GB/month free tier.
 - **Zero Lock-In:** Standard Next.js App Router + plain `.mdx` files in Git can move to Vercel, Cloudflare Workers, or self-hosted Docker/ECS with zero content migration.
 
 ### Layer 4 — Provider-Agnostic Newsletter & Syndication
@@ -148,7 +150,7 @@ tcp/
 | **ADR-005** | Server-Side HTTP Basic Auth Gate on `/keystatic*` & `/api/keystatic*` | Prevents unauthenticated visitors from inspecting Keystatic's GitHub-mode client bundle or discovering repository owner metadata, preserving strict site anonymity. |
 | **ADR-006** | Provider-Agnostic Newsletter (Full-Content `/rss.xml` + Generic HTML `<form>`) | Zero third-party JS SDKs, zero vendor lock-in, works with any RSS-to-email service (Kit, Buttondown, Beehiiv, future AWS SES), and keeps static page performance fast. |
 | **ADR-007** | Draft-PR-Only AI Publishing via GitHub MCP | Preserves owner review before publication: AI agents open a feature branch + Draft PR (never pushing to `main`), CI validates Zod frontmatter + build, Amplify generates a live Preview URL, and the owner merges manually. |
-| **ADR-008** | **Proposed (undecided):** Production Keystatic (GitHub mode) vs. local-only Keystatic + fully static site | Production Keystatic adds an SSR runtime that spends the shared Basic compute pool, a Basic Auth gate, a GitHub App, and repo-owner metadata in the CMS bundle. Authoring already works without it (GitHub MCP Draft PRs, plus `storage.kind = 'local'` in dev), and the site could be fully static. Decide after the Keystatic-on-Amplify spike (see roadmap). Until decided, M3 slices 4-6 stay planned but unstarted. |
+| **ADR-008** | **Accepted (2026-12-03):** Hybrid Local + Production Keystatic (`/keystatic` behind `src/proxy.ts`, CLI-only `preview`, CloudWatch `Middleware` alarm) | Live `M2` slice 4 spike on Amplify Gen 3 proved `@keystatic/core@^0.6.10` + `@keystatic/next@^5.0.5` build cleanly on Next.js 16.5 / React 19.3 (`32s` cloud build), `/` stays 100% static/cached (`0` Middleware/SSR invocations), `src/proxy.ts` enforces Basic Auth via `--secret` vars and blocks bots before `SSR` wakes up, GitHub OAuth `redirect_uri` and commits succeed (with a one-time 2nd Basic Auth prompt on fresh sessions due to RFC 7617 path-prefix caching), and official AWS docs confirm compute pause does not take down static CDN pages. Daily authoring uses `storage.kind = 'local'` locally; production `/keystatic` remains available for urgent/occasional browser edits, guarded by built-in AWS WAF + a free CloudWatch alarm on `Middleware ComputeDuration`. `preview` uses CLI-only deploys (`--git-branch ""`) so draft branches never burn redundant build compute. |
 
 ---
 
