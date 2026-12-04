@@ -10,7 +10,8 @@
 ## Core Working Rules (Repeated Here So This Repo Works Without the Global File)
 - Go slow: one small step at a time, explain what and why before running anything, and pause for review (`help_level: HIGH`).
 - Ask before creating, editing, or deleting files, Git history, or AWS resources.
-- Keep PRs small (~50-200 lines, 1-4 files, 1 concept). Documented exception: the `M1` baseline docs PR.
+- Keep slices small (~50-200 lines, 1-4 files, 1 concept). Documented exception: the `M1` baseline docs commit.
+- **Solo-dev workflow (`main` directly):** Commit routine atomic slices directly on `main` — do **not** create feature branches unless it is a throwaway spike (e.g., `M2` slice 4), an AI-drafted blog post via GitHub MCP (`post/<slug>` Draft PR), or the owner explicitly asks for a branch.
 - Never run `git push`; commit locally only when approved.
 - Never commit PII, AWS account IDs, or cross-references to other personal sites or repos.
 

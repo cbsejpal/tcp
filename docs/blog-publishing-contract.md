@@ -77,7 +77,7 @@ AI agents writing via the **official GitHub MCP server** (configured with a Fine
 
 1. **Create a feature branch** from `main` named `post/<slug>` (never commit directly to `main`).
 2. **Write `content/blog/<slug>.mdx`** adhering strictly to Sections 1–4 above (plus any images in `public/images/blog/<slug>/`).
-3. **Open a Draft Pull Request** targeting `main` using `.github/pull_request_template.md`.
+3. **Open a Draft Pull Request** targeting `main` using the standard commit/PR format (`### What`, `### Why`, `### Testing`, `### References`, `### Notes/TODOs`).
 4. **Automated Gate:**
    - GitHub Actions CI runs `npm run check:content`, `npm run typecheck`, `npm run lint`, and `npm run build`.
    - AWS Amplify Gen 3 automatically deploys an isolated **PR Preview URL** so the owner can inspect typography, code blocks, dark/light mode, and diagrams in the browser.

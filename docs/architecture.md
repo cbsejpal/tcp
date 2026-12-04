@@ -89,7 +89,6 @@ tcp/
 ├── next.config.ts                             # Next.js config (--no-cache-components; M2)
 ├── .env.example                               # Env var contract (no real secrets)
 ├── .github/
-│   ├── pull_request_template.md               # Standard PR template
 │   └── workflows/ci.yml                       # Content check + typecheck + lint + build (M7)
 ├── docs/
 │   ├── roadmap-and-features.md                # Current status, Milestones M0-M7, content backlog
