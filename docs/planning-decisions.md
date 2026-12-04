@@ -53,6 +53,6 @@
 
 ## 4. Open Risks & Undecided Items (Recorded 2026-12-02)
 
-1. **Brand-name collision (unresolved):** `thecloudpundits.com` (plural) is a live cloud/AI/FinOps news site run by a registered company. It covers the same topics under a near-identical name, which can confuse SEO and invite trademark friction. Before investing in SEO, search the exact phrase "The Cloud Pundit" and check trademark databases, then decide whether to keep the brand.
+1. **Brand-name collision (accepted risk — resolved 2026-12-03):** `thecloudpundits.com` (plural) is a live cloud/AI/FinOps news site run by a registered company. Owner decided to accept this risk and keep **The Cloud Pundit** (`thecloudpundit.com`).
 2. **Production Keystatic (`ADR-008`, Proposed):** Decide whether `/keystatic` ships to production or stays local-only. The spike in the roadmap provides the evidence.
 3. **Domain state:** `thecloudpundit.com` currently serves an empty Hashnode publication ("We haven't published yet"), so there is no content or URL set to migrate. Keep it until the Amplify DNS cutover.
