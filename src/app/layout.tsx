@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { brand } from "@/site.config";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -13,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "The Cloud Pundit",
-  description: "Hitchhiker's guide to the Cloud and AI",
+  title: brand.name,
+  description: brand.description,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
