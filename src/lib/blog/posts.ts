@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { z } from "zod";
-import { postSchema, type PostFrontmatter } from "./schema";
+import { postSchema, type PostFrontmatter } from "./schema.ts";
 
 /**
  * Filesystem post loader (the repository layer for content/blog/*.mdx).

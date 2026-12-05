@@ -15,6 +15,7 @@
 | `npm run build` | Compiles the production bundle and prerenders static pages into `.next/`. | `mvn package` producing the deployable production artifact. |
 | `npm run start` | Serves the production build from `.next/` locally (run after `npm run build`). | Running `java -jar target/app.jar` locally. |
 | `npm run verify:smoke` | Runs `scripts/verify-smoke.mjs` against `BASE_URL` (defaults to `http://localhost:3000`) to verify `/` (200 + brand/tagline) and `/api/health` (200 + `no-store` + JSON payload). | Post-deploy smoke test / synthetic health probe. |
+| `npm run check:content` | Runs `scripts/check-content.ts` (Node runs `.ts` natively, Node 23.6+): validates every `content/blog/*.mdx` including drafts against the Zod schema and rejects duplicate `series` + `seriesOrder` pairs. Exits `1` on failure. | `mvn validate` / a Bean Validation pass over every config file. |
 
 > **Why `next typegen` runs before `tsc --noEmit`:** Next.js 16 generates typed route helpers (such as `LayoutProps<"/">` in `src/app/layout.tsx`) into `.next/types/`. Running `next typegen` first guarantees `npm run typecheck` passes even on a clean checkout or CI runner where `.next/` does not exist yet.
 
@@ -101,6 +102,7 @@ Next.js App Router uses **file-system routing**: folder paths map to URLs, and r
 | Path | Purpose | Java / AWS Mental Model |
 | :--- | :--- | :--- |
 | [`scripts/verify-smoke.mjs`](../scripts/verify-smoke.mjs) | Zero-dependency Node script using native `fetch` to verify `/` and `/api/health` locally or against a live Amplify URL via `BASE_URL=https://... npm run verify:smoke`. | Lightweight integration smoke check. |
+| [`scripts/check-content.ts`](../scripts/check-content.ts) | Content gate. Imports the loader with relative `.ts` imports (no `@/` alias, since plain Node does not resolve it), so `package.json` sets `"type": "module"` and `tsconfig.json` sets `allowImportingTsExtensions`. | Build-time validation step in CI. |
 
 ### Static Assets (`public/`)
 The 5 unused `create-next-app` starter SVGs were removed in `M2` Slice 2. `public/images/blog/` will be created once blog post media assets are added.

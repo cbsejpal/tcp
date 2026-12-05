@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { topics } from "@/site.config";
+import { topics } from "../../site.config.ts";
 
 /**
  * Zod schema for post frontmatter (the Bean Validation equivalent).

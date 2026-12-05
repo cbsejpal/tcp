@@ -2,13 +2,15 @@
   "name": "thecloudpundit",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "verify:smoke": "node scripts/verify-smoke.mjs"
+    "verify:smoke": "node scripts/verify-smoke.mjs",
+    "check:content": "node scripts/check-content.ts"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",
