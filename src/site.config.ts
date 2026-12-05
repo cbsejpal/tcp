@@ -19,6 +19,30 @@ export type NavLink = { label: string; href: string };
 // Only list routes that exist. Never link to /keystatic from public UI.
 export const navLinks: readonly NavLink[] = [];
 
+/**
+ * Canonical topics. Post `tags` must be one of these slugs (validated by the
+ * Zod schema). Add a topic here only when a post needs it.
+ */
+export const topics = [
+  { slug: "aws", label: "AWS" },
+  { slug: "amplify", label: "Amplify" },
+  { slug: "serverless", label: "Serverless" },
+  { slug: "lambda", label: "Lambda" },
+  { slug: "bedrock", label: "Bedrock" },
+  { slug: "iac", label: "Infrastructure as Code" },
+  { slug: "devops", label: "DevOps" },
+  { slug: "git", label: "Git" },
+  { slug: "architecture", label: "Architecture" },
+  { slug: "backend", label: "Backend" },
+  { slug: "nextjs", label: "Next.js" },
+  { slug: "python", label: "Python" },
+  { slug: "applied-ai", label: "Applied AI" },
+  { slug: "ai-agents", label: "AI Agents" },
+  { slug: "rag", label: "RAG" },
+  { slug: "evals", label: "Evals" },
+  { slug: "mcp", label: "MCP" },
+] as const;
+
 export type NewsletterConfig =
   | {
       mode: "form";
