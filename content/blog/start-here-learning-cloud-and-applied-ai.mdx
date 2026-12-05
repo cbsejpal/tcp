@@ -1,0 +1,64 @@
+---
+title: "Start Here: Learning Cloud and Applied AI as a Backend Engineer"
+description: "A living roadmap from a FAANG backend engineer learning Applied AI in public: what to learn, in what order, and links to every post as it ships."
+pubDate: "2026-12-05"
+updatedDate: "2026-12-05"
+pinned: true
+tags:
+  - aws
+  - backend
+  - applied-ai
+  - python
+  - nextjs
+---
+
+## Who is writing this
+
+I'm a backend engineer with 10+ years at FAANG, building high-traffic, large-scale, low-latency distributed systems on Cloud (AWS). I'm now learning Applied AI in public, one small step at a time.
+
+This site is The Cloud Pundit, a hitchhiker's guide to the Cloud and AI. It's written for engineers who already know how to run production systems and want to point that experience at a new set of problems.
+
+## How I write here
+
+- **One concept per post.** Each post is small enough to read in one sitting and try yourself.
+- **Real commands, real output.** When I show a CLI result, a metric, or an error, it's what I actually observed.
+- **Unverified claims are labelled.** If something is an estimate, or I couldn't confirm a root cause, the post says so.
+- **Pricing has a date.** Pricing and quota tables carry a "Last verified" date, because cloud pricing changes.
+- **Familiar mental models.** New ideas are mapped to backend concepts you already know. For example, a schema that validates Markdown frontmatter plays the same role as Bean Validation on a request DTO.
+
+## The learning path
+
+This is the order I'd recommend to another backend engineer. Each stage builds on the one before it. I already work in parts of the first three stages, so those posts are field notes and gotchas rather than beginner tutorials.
+
+### Stage 1: Ship something on the cloud
+
+Before any AI, get a real app deployed: Git-triggered deploys, health checks, logs and metrics, and cost guardrails that stop a surprise bill. Everything later in this path runs on top of this foundation.
+
+### Stage 2: Enough frontend to ship
+
+You don't need to become a frontend specialist. You need enough of the modern stack to build and host the interface your AI features live behind: the Next.js App Router, static versus dynamic rendering, and MDX for content. A static route is a pre-built artifact served from a CDN. A dynamic route is request-scoped work, closer to a servlet handling a request.
+
+### Stage 3: Python, the language of Applied AI
+
+Most AI tooling ships Python first. The focus here is production-grade Python: `uv` for dependencies and environments, FastAPI for services, and Pydantic for typed validation. If you know Maven and Bean Validation, you already know what problems these tools solve.
+
+### Stage 4: Applied AI
+
+This is the main goal. It covers calling foundation models on Amazon Bedrock, retrieval-augmented generation (RAG), AI agents, tracing and evaluation, and hard cost and abuse limits on public endpoints. One theme runs through all of it: deterministic code owns math and rules, and the model owns language.
+
+## Posts so far
+
+This page links to each post as it ships. The first series is coming soon:
+
+1. AWS Amplify Gen 3 vs. Vercel vs. Cloudflare Pages vs. GitHub Pages: a backend engineer's cost and architecture comparison
+2. Hands-on with AWS Amplify Gen 3: CLI setup, free tier reality, and debugging a silent `GIT_CLONE_FAILED`
+3. How AWS Amplify Gen 3 runs Next.js static and dynamic rendering and middleware, with live CloudWatch metrics
+4. Guardrails for AI coding agents: how auto-injected `AGENTS.md` rules work, and why they go stale
+
+## Stay in the loop
+
+An RSS feed and a newsletter are on the way. Until then, check back here. This page is updated whenever a new post ships.
+
+## Changelog
+
+- **2026-12-05:** First version, with the learning path and the upcoming launch series.

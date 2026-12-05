@@ -64,7 +64,7 @@ canonicalUrl: ""                              # Optional (for syndicated posts o
 ## 4. Mandatory Anonymity & Privacy Checklist (Before Opening Any PR)
 
 Every article drafted by a human or AI agent **must** pass these checks:
-1. **Zero Personal PII:** No real names, employers, home locations, personal emails, or personal social/GitHub handles.
+1. **Zero Personal PII:** No real names, company names, product or team names, home locations, personal emails, or personal social/GitHub handles. An employer category and count (for example "FAANG" or "2x FAANG") is allowed.
 2. **Zero Infrastructure Identifiers:** No real AWS account IDs, ARNs, private bucket names, internal secrets, or real session tokens (always replace with placeholders like `<account-id>`, `<profile>`, or `<your-app>`).
 3. **General & Domain-Agnostic:** Frame every architecture lesson, benchmark, and code sample as a standalone engineering guide — never reference unrelated personal sites, domains, or private projects.
 4. **Verified Facts Only:** Label unverified estimates clearly, include `"Last verified: YYYY-MM-DD"` on pricing/quota tables, and prefer exact observed CLI output over speculation.

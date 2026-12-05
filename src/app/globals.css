@@ -1,21 +1,51 @@
 @import "tailwindcss";
 
+/*
+ * Palette: favicon periwinkle (brand) + orange (highlight), cool neutrals.
+ * brand     = exact favicon colour (#6f76d9), for fills, borders, stripes
+ * accent    = same hue, darker in light mode so text passes WCAG AA (5:1)
+ * highlight = sparing emphasis only ("Start Here" badge, markers)
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f8fafc;
+  --surface: #ffffff;
+  --foreground: #0f172a;
+  --muted: #475569;
+  --border: #e2e8f0;
+  --brand: #6f76d9;
+  --accent: #5a61c9;
+  --accent-soft: #eef0fc;
+  --highlight: #c2410c;
+  --highlight-soft: #fff7ed;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-brand: var(--brand);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-highlight: var(--highlight);
+  --color-highlight-soft: var(--highlight-soft);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #0b1020;
+    --surface: #111a2e;
+    --foreground: #e2e8f0;
+    --muted: #94a3b8;
+    --border: #1e293b;
+    --brand: #6f76d9;
+    --accent: #9399ea;
+    --accent-soft: rgba(111, 118, 217, 0.14);
+    --highlight: #fb923c;
+    --highlight-soft: rgba(251, 146, 60, 0.12);
   }
 }
 

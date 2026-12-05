@@ -18,7 +18,7 @@
 - **Provider-Agnostic Newsletter:** Rely solely on `/rss.xml` + env-driven static HTML form configuration (`NEXT_PUBLIC_NEWSLETTER_*`) — never hardcode third-party newsletter SDKs into public bundles.
 
 ## Brand & Anonymity Guardrails
-- **Anonymous Persona Only:** Public pages, metadata, RSS, and OpenGraph use **The Cloud Pundit** only — zero personal names, employers, personal emails, personal social/GitHub handles, or AWS account IDs.
+- **Anonymous Persona Only:** Public pages, metadata, RSS, and OpenGraph use **The Cloud Pundit** only — zero personal names, company names, product or team names, personal emails, personal social/GitHub handles, or AWS account IDs. An employer category and count (for example "FAANG" or "2x FAANG") is allowed.
 - **Domain-Agnostic Content:** Keep all articles, examples, and committed repo docs 100% general and standalone.
 
 ## Verification Commands

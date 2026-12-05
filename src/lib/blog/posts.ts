@@ -96,7 +96,10 @@ export function createPostLoader(options: PostLoaderOptions = {}) {
         `${fileName}: filename must be a lowercase kebab-case slug (letters, digits, hyphens).`,
       );
     }
-    const raw = fs.readFileSync(path.join(contentDir, fileName), "utf8");
+    const raw = fs.readFileSync(
+      path.join(/* turbopackIgnore: true */ contentDir, fileName),
+      "utf8",
+    );
     const { data, content } = matter(raw);
     const parsed = schema.safeParse(data);
     if (!parsed.success) {
@@ -115,9 +118,10 @@ export function createPostLoader(options: PostLoaderOptions = {}) {
 
   /** Every post including drafts. Used by check:content to validate all files. */
   function getAllPostsIncludingDrafts(): Post[] {
-    if (!fs.existsSync(contentDir)) return [];
+    // Build-time only reads; the ignore hints stop Turbopack tracing the whole repo.
+    if (!fs.existsSync(/* turbopackIgnore: true */ contentDir)) return [];
     return fs
-      .readdirSync(contentDir)
+      .readdirSync(/* turbopackIgnore: true */ contentDir)
       .filter((name) => name.endsWith(".mdx"))
       .map(loadFile);
   }
