@@ -17,7 +17,21 @@ export const siteUrl =
 export type NavLink = { label: string; href: string };
 
 // Only list routes that exist. Never link to /keystatic from public UI.
-export const navLinks: readonly NavLink[] = [];
+export const navLinks: readonly NavLink[] = [
+  { label: "Home", href: "/" },
+  { label: "Blog", href: "/blog" },
+];
+
+// Footer-only links (legal pages stay out of the main menu).
+export const footerLinks: readonly NavLink[] = [
+  { label: "Disclaimer", href: "/disclaimer" },
+];
+
+/** Writing: all rights reserved. Code snippets in posts: MIT (reuse with credit). */
+export const license = {
+  content: { label: "All rights reserved" },
+  code: { label: "MIT", href: "https://opensource.org/license/mit" },
+} as const;
 
 /**
  * Canonical topics. Post `tags` must be one of these slugs (validated by the
