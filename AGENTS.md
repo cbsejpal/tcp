@@ -20,6 +20,7 @@
 ## Brand & Anonymity Guardrails
 - **Anonymous Persona Only:** Public pages, metadata, RSS, and OpenGraph use **The Cloud Pundit** only — zero personal names, company names, product or team names, personal emails, personal social/GitHub handles, or AWS account IDs. An employer category and count (for example "FAANG" or "2x FAANG") is allowed.
 - **Domain-Agnostic Content:** Keep all articles, examples, and committed repo docs 100% general and standalone.
+- **AI-Assisted Writing Disclosure:** Start every blog post in `content/blog/*.mdx` with a brief disclosure note at the top stating it was written with AI assistance for drafting and editing (e.g., `> **AI-assisted writing:** This post was written with AI assistance for drafting and editing.`). Keep it short.
 
 ## Verification Commands
 - Docs-only slices: verify all relative Markdown links, Mermaid syntax balance, and zero PII/secret leaks.

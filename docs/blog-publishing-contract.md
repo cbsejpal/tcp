@@ -68,6 +68,7 @@ Every article drafted by a human or AI agent **must** pass these checks:
 2. **Zero Infrastructure Identifiers:** No real AWS account IDs, ARNs, private bucket names, internal secrets, or real session tokens (always replace with placeholders like `<account-id>`, `<profile>`, or `<your-app>`).
 3. **General & Domain-Agnostic:** Frame every architecture lesson, benchmark, and code sample as a standalone engineering guide — never reference unrelated personal sites, domains, or private projects.
 4. **Verified Facts Only:** Label unverified estimates clearly, include `"Last verified: YYYY-MM-DD"` on pricing/quota tables, and prefer exact observed CLI output over speculation.
+5. **AI-Assisted Writing Disclosure:** Start every post with a brief disclosure note at the top stating it was written with AI assistance for drafting and editing (e.g., `> **AI-assisted writing:** This post was written with AI assistance for drafting and editing.`). Keep it short.
 
 ---
 

@@ -45,9 +45,14 @@
    - Because Keystatic's GitHub-mode client bundle references the configured repo coordinates and `@keystatic/core` hardcodes `/keystatic` as its base path, production `/keystatic`, `/keystatic/:path*`, and `/api/keystatic/:path*` routes are gated server-side via HTTP Basic Auth (`CMS_BASIC_AUTH_USER` / `CMS_BASIC_AUTH_PASS` as Amplify `--secret` vars; fail-closed `503` if unset) so unauthenticated visitors receive `401 Unauthorized` at the `Middleware` tier before any HTML/JS bundle is served or `SSR` wakes up.
    - Name the production Keystatic GitHub App generically (e.g., `thecloudpundit-cms`), scoped exclusively to this single repository.
    - Add a free CloudWatch Alarm on `AWS/AmplifyGen3` `ComputeDuration` (`ComputeType=Middleware`, `EnvironmentName=production`) once production Keystatic ships to alert early if bot traffic ever keeps `Middleware` warm.
-3. **Provider-Agnostic Newsletter & CAN-SPAM Privacy:**
-   - Keep `NewsletterForm.tsx` 100% provider-agnostic (zero vendor SDKs; driven by `NEXT_PUBLIC_NEWSLETTER_*` env vars + full-content `/rss.xml`) so switching between Kit, Buttondown, Beehiiv, Follow.it, or a future AWS SES endpoint requires zero code changes.
-   - **Physical Mailing Address Guardrail:** Because CAN-SPAM requires a physical address in newsletter footers, never use a personal home address — select a provider offering a free substitute P.O. Box (e.g., Kit's free creator mailing address) and send from `@thecloudpundit.com`.
+3. **Provider-Agnostic Newsletter & CAN-SPAM Privacy (`Last verified: 2026-12-05`):**
+   - Keep `NewsletterForm.tsx` and the RSS builder (`src/lib/blog/rss.ts`) 100% **site-agnostic and provider-agnostic** (zero vendor SDKs, zero hardcoded brand strings; driven by props + `NEXT_PUBLIC_NEWSLETTER_*` env vars + static `force-static` `/rss.xml` served off CloudFront at `0` SSR compute) so independent sites can reuse the exact same modules while keeping strictly separate ESP accounts and custom sending domains (`@thecloudpundit.com`) for unlinkability.
+   - **Provider comparison (plain HTML `POST`, no lock-in — CSV export + 2-env-var swap anytime):**
+     - **Kit (formerly ConvertKit):** Free up to `10,000` subscribers with unlimited manual broadcasts, offers a free substitute creator mailing address for CAN-SPAM compliance, and supports plain HTML `POST` (`action="https://app.convertkit.com/forms/<id>/subscriptions"`, field `email_address`). Native RSS-to-email is paid.
+     - **Buttondown:** Free up to `100` subscribers (`$9/mo` after), provides an official substitute compliance address, supports plain HTML `POST` (`email` + hidden `embed=1`), and exposes a free API (allowing a GitHub Action to bridge `/rss.xml` → draft/send). Native RSS-to-email is a paid add-on.
+     - **Beehiiv:** Free up to `2,500` subscribers, but expects your own P.O. Box/address and gates native RSS ingestion to higher tiers.
+     - **Future AWS-native option:** Swap `NEXT_PUBLIC_NEWSLETTER_ACTION_URL` to a self-hosted API Gateway + Lambda + SES endpoint with zero frontend changes.
+   - **Physical Mailing Address Guardrail:** Never use a personal home address in newsletter footers — use a provider offering a free substitute compliance address (Kit or Buttondown) and send from `@thecloudpundit.com`.
    - Confirm **WHOIS privacy** is enabled on `thecloudpundit.com`, and detach the custom domain from Hashnode once Amplify DNS cutover completes.
 
 ---

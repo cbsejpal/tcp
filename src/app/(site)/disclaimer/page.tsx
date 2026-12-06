@@ -35,6 +35,16 @@ export default function DisclaimerPage() {
 
         <section>
           <h2 className="mb-2 border-l-4 border-highlight pl-3 text-xl font-semibold">
+            AI-assisted writing
+          </h2>
+          <p>
+            Posts on {brand.name} are written with AI assistance for drafting
+            and editing, and each post carries a brief note at the top.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="mb-2 border-l-4 border-highlight pl-3 text-xl font-semibold">
             Code and commands are provided as-is
           </h2>
           <p>

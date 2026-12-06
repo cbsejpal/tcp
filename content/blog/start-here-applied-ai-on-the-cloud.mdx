@@ -1,55 +1,47 @@
 ---
 title: "Start Here: Applied AI on the Cloud for Backend Engineers"
-description: "A living roadmap from a FAANG backend engineer building AI systems on the cloud, in public: what to learn, in what order, and links to every post as it ships."
+description: "A FAANG backend engineer and 12-year AWS builder learning Applied AI in public — what's on the roadmap, why Amplify Gen 3 first, and cloud field notes."
 pubDate: "2026-12-05"
 updatedDate: "2026-12-05"
 pinned: true
 tags:
   - aws
+  - amplify
   - backend
   - applied-ai
   - bedrock
 ---
 
-## Who is writing this
+> **AI-assisted writing:** This post was written with AI assistance for drafting and editing.
 
-I'm a backend engineer with 10+ years at FAANG, building high-traffic, large-scale, low-latency distributed systems on Cloud (AWS). I'm now going deeper on Applied AI on the cloud, in public, one small step at a time.
+I registered `thecloudpundit.com` back in 2020 and meant to start writing ever since. Six years later — at the end of 2026, fresh off AWS re:Invent — the site finally has a first post. Two things changed: AI takes a lot of the friction out of drafting and editing, and learning Applied AI on the cloud is genuinely fun.
 
-This site is The Cloud Pundit, a hitchhiker's guide to the Cloud and AI. It's written for engineers who already know how to run production systems and want to point that experience at a new set of problems.
+**The Cloud Pundit** is my hitchhiker's guide to the Cloud and AI: hands-on field notes written for experienced engineers who already know how to run production systems and want to see how modern cloud and AI pieces hold up outside a toy demo.
 
-## How I write here
+## Who is behind the keyboard (and why AWS)
 
-- **One concept per post.** Each post is small enough to read in one sitting and try yourself.
-- **Real commands, real output.** When I show a CLI result, a metric, or an error, it's what I actually observed.
-- **Unverified claims are labelled.** If something is an estimate, or I couldn't confirm a root cause, the post says so.
-- **Pricing has a date.** Pricing and quota tables carry a "Last verified" date, because cloud pricing changes.
-- **Familiar mental models.** New ideas are mapped to backend concepts you already know. For example, a schema that validates Markdown frontmatter plays the same role as Bean Validation on a request DTO.
+I've been building on AWS for **12 years** — going back to grad school (where forgetting a running instance is a fast lesson in cloud billing) — and spent **10+ years at FAANG** designing and operating high-traffic, large-scale, low-latency distributed systems on the cloud. I'm an **AWS Certified Solutions Architect – Associate**, and I genuinely enjoy the AWS ecosystem.
 
-## The learning path
+My engineering motto is **proactive, not reactive**: design for cost ceilings, failure modes, observability, and guardrails *before* something catches fire in production. I'm bringing that same mindset to Applied AI. One concrete goal of learning and building in public here is earning the **AWS Certified Generative AI Developer – Professional** (`AIP-C01`) certification — by shipping real things, not cramming flashcards.
 
-This is the order I'd recommend to another backend engineer. Each stage builds on the one before it. I already run production systems on the cloud, so the first stage is field notes and gotchas rather than a beginner tutorial.
+## What I'll be writing about
 
-### Stage 1: Ship something on the cloud
+The topics and order aren't set in stone — they'll evolve as I build, break things, and see what actually matters. The goal with each one is simple: figure out **how to use it in production the right way**.
 
-Before any AI, get a real app deployed: Git-triggered deploys, health checks, logs and metrics, and cost guardrails that stop a surprise bill. Everything later in this path runs on top of this foundation.
+First up is a short set of field notes from building and hosting this site on **AWS Amplify Gen 3**: how it compares with Vercel, Cloudflare Pages, and GitHub Pages, the CLI setup and a silent `GIT_CLONE_FAILED` gotcha, live CloudWatch metrics for static vs. SSR and middleware tiers, and guardrails for AI coding agents (`AGENTS.md`).
 
-### Stage 2: Applied AI on the cloud
+From there, I'll move into Applied AI on AWS: working with foundation models on Amazon Bedrock (prompt caching, model cascading, streaming over Lambda, and multi-provider fallbacks), Hybrid RAG (`pgvector`, full-text search, and reranking), safe read-only NL2SQL, and pairing deterministic code with LLMs so regular code owns math and rules. I also plan to dig into multi-agent orchestration and lightweight routing/decision models (LangGraph, AWS Strands, Strands Decider/Jev, and Bedrock AgentCore), MCP servers, and the pieces that make AI safe to run in prod — policy-as-code guardrails, tracing, golden and adversarial evals, and hard cost and abuse ceilings on public endpoints.
 
-This is the main goal. It covers calling foundation models on Amazon Bedrock, retrieval-augmented generation (RAG), AI agents, tracing and evaluation, and hard cost and abuse limits on public endpoints. One theme runs through all of it: deterministic code owns math and rules, and the model owns language.
+Along the way, I want to stop treating models as pure black boxes and learn the fundamentals under the hood too: transformers, Mixture of Experts (MoE), fine-tuning, quantization, and distillation. Each post aims to be a focused read you can finish in one sitting and try in your own AWS account.
 
-## Posts so far
+## Why start with AWS Amplify Gen 3
 
-This page links to each post as it ships. The first series is coming soon:
+An Applied AI journal starting with web hosting might look like a detour. It isn't, for three reasons:
 
-1. AWS Amplify Gen 3 vs. Vercel vs. Cloudflare Pages vs. GitHub Pages: a backend engineer's cost and architecture comparison
-2. Hands-on with AWS Amplify Gen 3: CLI setup, free tier reality, and debugging a silent `GIT_CLONE_FAILED`
-3. How AWS Amplify Gen 3 runs Next.js static and dynamic rendering and middleware, with live CloudWatch metrics
-4. Guardrails for AI coding agents: how auto-injected `AGENTS.md` rules work, and why they go stale
+1. **Testing the newest re:Invent wave in the wild.** AWS reintroduced Amplify Gen 3 in November 2026 with a new declarative config (`amplify.jsonc`) and a `$0/mo` Basic tier with hard pause limits. Launch blogs always show the happy path; the only way to know how a new AWS service behaves is to deploy something real and check the CloudWatch metrics yourself.
+2. **Learning modern cloud along the way.** Even after 12 years on AWS, the cloud keeps moving. Building on a brand-new service keeps cloud fundamentals sharp — caching, static vs. SSR compute tiers, WAF, metrics, and spend guardrails — instead of coasting on older habits.
+3. **Eating my own dog food.** This site runs on Amplify Gen 3 and Git-owned MDX rather than a black-box blogging SaaS, so the platform itself is live testbed #1.
 
-## Stay in the loop
+## Follow along
 
-An RSS feed and a newsletter are on the way. Until then, check back here. This page is updated whenever a new post ships.
-
-## Changelog
-
-- **2026-12-05:** First version, with the learning path and the upcoming launch series.
+This page stays pinned at the top of the blog and updates as posts ship. RSS and email subscribe are coming next — once they're live, you'll be able to subscribe right from here.
