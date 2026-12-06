@@ -1,0 +1,48 @@
+---
+title: "Applied AI on AWS for Backend Engineers"
+description: "A FAANG backend engineer and 12-year AWS builder learning Applied AI on AWS — what I'm exploring, why Amplify Gen 3 first, and production field notes."
+pubDate: "2026-12-05"
+pinned: true
+tags:
+  - aws
+  - amplify
+  - backend
+  - applied-ai
+  - bedrock
+---
+
+> **AI-assisted writing:** This post was written with AI assistance for drafting and editing.
+
+I registered `thecloudpundit.com` back in 2020 and meant to start writing ever since. Six years later — at the end of 2026, fresh off AWS re:Invent — the site finally has a first post. Two things changed: AI removes the blank-page friction of turning rough notes into readable posts, and building Applied AI systems on AWS is genuinely fun.
+
+**The Cloud Pundit** is my hitchhiker's guide to the Cloud and AI: hands-on field notes written for experienced engineers who already know how to run production systems and want to see how modern cloud and AI pieces hold up outside a toy demo.
+
+## Who is behind the keyboard (and why AWS)
+
+I've been building on AWS for **12 years** — going back to grad school (where forgetting a running instance is a fast lesson in cloud billing) — and spent **10+ years at FAANG** designing and operating high-traffic, large-scale, low-latency distributed systems on the cloud. I'm an **AWS Certified Solutions Architect – Associate**, and I genuinely enjoy the AWS ecosystem.
+
+My engineering motto is **proactive, not reactive**: design for cost ceilings, failure modes, observability, and guardrails *before* something catches fire in production. I'm bringing that same mindset to Applied AI. One concrete goal of learning and building in public here is earning the **AWS Certified Generative AI Developer – Professional** (`AIP-C01`) certification — by shipping real things, not cramming flashcards.
+
+## What I'll be writing about
+
+I'm learning in public and haven't shipped any of the AI pieces yet, so the topics and direction will shift as I build, hit dead ends, and change my mind. Right now, I'm interested in exploring:
+
+- **Modern AWS in practice (first up):** Field notes from building and hosting this site on **AWS Amplify Gen 3** — comparing hosting options, CLI setup, gotchas, and live CloudWatch behavior.
+- **AI coding harnesses & my setup:** Day-to-day notes on tools like Antigravity and Kiro — `AGENTS.md` guardrails, reusable skills, which models work well for which tasks, and how my setup evolves.
+- **Building Applied AI on AWS:** Working with foundation models on Amazon Bedrock, connecting LLMs to real data and deterministic code, retrieval/RAG, and agent workflows.
+- **Production hardening & evals:** The engineering pieces that make AI safe to run — guardrails, tracing, evals, and hard cost and abuse ceilings.
+- **Under the hood:** Learning enough of how models actually work (architectures, customization, and measuring quality) so they aren't pure black boxes.
+
+Each post aims to be a focused read you can finish in one sitting and try in your own AWS account. As posts ship, I'll link them here.
+
+## Why start with AWS Amplify Gen 3
+
+An Applied AI journal starting with web hosting might look like a detour. It isn't, for three reasons:
+
+1. **Testing the newest re:Invent wave in the wild.** AWS reintroduced Amplify Gen 3 in November 2026 with a new declarative config (`amplify.jsonc`) and a `$0/mo` Basic tier (as of Dec 2026) with hard pause limits. Launch blogs always show the happy path; the only way to know how a new AWS service behaves is to deploy something real and check the CloudWatch metrics yourself.
+2. **Learning modern cloud along the way.** Even after 12 years on AWS, the cloud keeps moving. Building on a brand-new service keeps cloud fundamentals sharp — caching, static vs. SSR compute tiers, WAF, metrics, and spend guardrails — instead of coasting on older habits.
+3. **Eating my own dog food.** This site runs on Amplify Gen 3 and Git-owned MDX rather than a black-box blogging SaaS, so the platform itself is live testbed #1.
+
+## Follow along
+
+This page stays pinned at the top of the blog and updates with links as posts ship. First up: a backend engineer's cost and architecture comparison of AWS Amplify Gen 3 vs. Vercel, Cloudflare Pages, and GitHub Pages. RSS and email subscribe are coming next — once they're live, you'll be able to subscribe right from here.

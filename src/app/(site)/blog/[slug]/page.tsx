@@ -49,14 +49,15 @@ export default async function BlogPostPage({
             <time dateTime={frontmatter.pubDate}>
               Published {formatIsoDate(frontmatter.pubDate)}
             </time>
-            {frontmatter.updatedDate && (
-              <>
-                {" · "}
-                <time dateTime={frontmatter.updatedDate}>
-                  Updated {formatIsoDate(frontmatter.updatedDate)}
-                </time>
-              </>
-            )}
+            {frontmatter.updatedDate &&
+              frontmatter.updatedDate !== frontmatter.pubDate && (
+                <>
+                  {" · "}
+                  <time dateTime={frontmatter.updatedDate}>
+                    Updated {formatIsoDate(frontmatter.updatedDate)}
+                  </time>
+                </>
+              )}
             {` · ${readingTimeMinutes} min read`}
           </p>
           <ul className="mt-4 flex flex-wrap gap-2">
