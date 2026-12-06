@@ -46,7 +46,7 @@ canonicalUrl: ""                              # Optional (for syndicated posts o
 - **`updatedDate`** *(optional, ISO date `YYYY-MM-DD`)*: Updated whenever a living guide (such as the pinned "Start Here" roadmap) or technical post is revised.
 - **`tags`** *(required, 1–6 lowercase kebab-case strings)*: Each tag must be a slug in the canonical `topics` list in `src/site.config.ts` (currently `aws`, `amplify`, `serverless`, `lambda`, `bedrock`, `iac`, `devops`, `git`, `architecture`, `backend`, `nextjs`, `python`, `applied-ai`, `ai-agents`, `rag`, `evals`, `mcp`). Unknown tags fail validation; add a topic to the list in the same PR as the post that needs it.
 - **`draft`** *(boolean, default `false`)*: Draft posts are omitted from production `/blog`, `/tags`, `/rss.xml`, `/search-index.json`, and `sitemap.xml`, while remaining visible in local dev previews.
-- **`pinned`** *(boolean, default `false`)*: Pins evergreen anchor guides (e.g., `start-here-learning-cloud-and-applied-ai.mdx`) at the top of `/` and `/blog`.
+- **`pinned`** *(boolean, default `false`)*: Pins evergreen anchor guides (e.g., `start-here-applied-ai-on-the-cloud.mdx`) at the top of `/` and `/blog`.
 
 ---
 

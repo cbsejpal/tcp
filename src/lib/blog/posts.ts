@@ -23,8 +23,16 @@ export type Post = {
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const WORDS_PER_MINUTE = 200;
 
+/**
+ * Estimates reading time from prose only. Fenced code blocks are skipped
+ * (readers skim them), link URLs and markdown punctuation are not words.
+ */
 export function calculateReadingTime(content: string): number {
-  const words = content.trim().split(/\s+/).filter(Boolean).length;
+  const prose = content
+    .replace(/^\s*(`{3,}|~{3,})[\s\S]*?^\s*\1[^\n]*$/gm, " ")
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/[`#>*_~|]|^\s*[-+]\s|^\s*\d+\.\s/gm, " ");
+  const words = prose.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
   return Math.max(1, Math.ceil(words / WORDS_PER_MINUTE));
 }
 

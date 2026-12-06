@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { brand } from "@/site.config";
+import { brand, siteUrl } from "@/site.config";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,8 +14,19 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: brand.name,
+  metadataBase: new URL(siteUrl),
+  title: { default: brand.name, template: `%s | ${brand.name}` },
   description: brand.description,
+  // No root canonical/url: they would be inherited by every page. Per-page
+  // canonicals arrive with M5 slice 7. Upgrade twitter.card to
+  // summary_large_image when the OG image ships (M6 slice 6).
+  openGraph: {
+    type: "website",
+    siteName: brand.name,
+  },
+  twitter: {
+    card: "summary",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

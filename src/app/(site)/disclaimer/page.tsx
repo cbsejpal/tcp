@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { brand, license } from "@/site.config";
 
 export const metadata: Metadata = {
-  title: `Disclaimer | ${brand.name}`,
+  title: "Disclaimer",
   description: `Disclaimer, licensing, and scope for ${brand.name}.`,
 };
 

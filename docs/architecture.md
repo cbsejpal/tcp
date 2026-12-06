@@ -100,7 +100,7 @@ tcp/
 │   └── deployment-aws-amplify.md              # Amplify, DNS, Keystatic & MCP runbook (M7)
 ├── content/
 │   └── blog/
-│       └── start-here-learning-cloud-and-applied-ai.mdx  # Pinned Post #1 (M3)
+│       └── start-here-applied-ai-on-the-cloud.mdx  # Pinned Post #1 (M3)
 ├── public/
 │   └── images/blog/                           # Post assets organized by slug
 ├── scripts/

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MdxContent } from "@/components/MdxContent";
 import { getAllPosts, getPostBySlug } from "@/lib/blog/posts";
-import { brand } from "@/site.config";
+import { formatIsoDate } from "@/lib/format-date";
 
 // Only slugs returned below exist; anything else is a 404 (pure SSG).
 export const dynamicParams = false;
@@ -18,7 +18,7 @@ export async function generateMetadata({
   const post = getPostBySlug((await params).slug);
   if (!post) return {};
   return {
-    title: `${post.frontmatter.title} | ${brand.name}`,
+    title: post.frontmatter.title,
     description: post.frontmatter.description,
   };
 }
@@ -46,8 +46,17 @@ export default async function BlogPostPage({
             {frontmatter.title}
           </h1>
           <p className="mt-3 text-sm text-muted">
-            Published {frontmatter.pubDate}
-            {frontmatter.updatedDate && ` · Updated ${frontmatter.updatedDate}`}
+            <time dateTime={frontmatter.pubDate}>
+              Published {formatIsoDate(frontmatter.pubDate)}
+            </time>
+            {frontmatter.updatedDate && (
+              <>
+                {" · "}
+                <time dateTime={frontmatter.updatedDate}>
+                  Updated {formatIsoDate(frontmatter.updatedDate)}
+                </time>
+              </>
+            )}
             {` · ${readingTimeMinutes} min read`}
           </p>
           <ul className="mt-4 flex flex-wrap gap-2">

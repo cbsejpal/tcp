@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getAllPosts } from "@/lib/blog/posts";
+import { formatIsoDate } from "@/lib/format-date";
 import { brand } from "@/site.config";
 
 export const metadata: Metadata = {
-  title: `Blog | ${brand.name}`,
+  title: "Blog",
   description: brand.description,
 };
 
@@ -48,9 +49,15 @@ export default function BlogIndexPage() {
                   </Link>
                 </h2>
                 <p className="mt-1 text-sm text-muted">
-                  {frontmatter.updatedDate
-                    ? `Updated ${frontmatter.updatedDate}`
-                    : frontmatter.pubDate}
+                  {frontmatter.updatedDate ? (
+                    <time dateTime={frontmatter.updatedDate}>
+                      Updated {formatIsoDate(frontmatter.updatedDate)}
+                    </time>
+                  ) : (
+                    <time dateTime={frontmatter.pubDate}>
+                      {formatIsoDate(frontmatter.pubDate)}
+                    </time>
+                  )}
                   {` · ${readingTimeMinutes} min read`}
                   {frontmatter.draft && " · Draft"}
                 </p>
