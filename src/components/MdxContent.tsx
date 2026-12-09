@@ -1,15 +1,37 @@
 import type { ComponentPropsWithoutRef } from "react";
 import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
+import rehypePrettyCode, {
+  type Options as RehypePrettyCodeOptions,
+} from "rehype-pretty-code";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 
 /**
- * Server-side MDX renderer (minimal Fast Path version).
- * Shiki, Callout, and Mermaid arrive in M5.
- * remark-gfm: tables, task lists, strikethrough. rehype-slug: heading ids that
- * match extractHeadings() in src/lib/blog/posts.ts (future table of contents).
+ * Server-side MDX renderer (build-time SSG).
+ * - remark-gfm: tables, task lists, strikethrough.
+ * - rehype-slug: heading ids matching extractHeadings() in src/lib/blog/posts.ts.
+ * - rehype-pretty-code: build-time dual-theme Shiki highlighting (zero client JS).
+ * CopyCodeButton, Callout, and Mermaid arrive in subsequent M5 slices.
  */
+export const prettyCodeOptions: RehypePrettyCodeOptions = {
+  theme: {
+    light: "github-light",
+    dark: "github-dark",
+  },
+  // Use our --surface / --border palette instead of Shiki's built-in backgrounds.
+  keepBackground: false,
+  // Keep inline `code` styled by our pill component instead of Shiki tokens.
+  bypassInlineCode: true,
+  // Ensure untagged ``` blocks (e.g. ASCII diagrams) share the same figure markup.
+  defaultLang: { block: "plaintext" },
+  onVisitLine(node) {
+    // Prevent empty lines from collapsing inside Shiki's CSS Grid code layout.
+    if (node.children.length === 0) {
+      node.children = [{ type: "text", value: " " }];
+    }
+  },
+};
 const linkClass =
   "text-accent underline underline-offset-4 hover:text-highlight";
 
@@ -55,18 +77,34 @@ const components = {
   strong: (props: ComponentPropsWithoutRef<"strong">) => (
     <strong className="font-semibold text-foreground" {...props} />
   ),
-  code: (props: ComponentPropsWithoutRef<"code">) => (
-    <code
-      className="rounded bg-accent-soft px-1 py-0.5 font-mono text-sm"
-      {...props}
-    />
-  ),
-  pre: (props: ComponentPropsWithoutRef<"pre">) => (
-    <pre
-      className="my-6 overflow-x-auto rounded-lg border border-border bg-surface p-4 font-mono text-sm leading-relaxed [&>code]:bg-transparent [&>code]:p-0"
-      {...props}
-    />
-  ),
+  code: ({ className, ...props }: ComponentPropsWithoutRef<"code">) => {
+    // Fenced Shiki blocks carry data-theme; leave their token layout untouched.
+    if ("data-theme" in props) {
+      return <code className={className} {...props} />;
+    }
+    const inlineClass = "rounded bg-accent-soft px-1 py-0.5 font-mono text-sm";
+    return (
+      <code
+        className={className ? `${inlineClass} ${className}` : inlineClass}
+        {...props}
+      />
+    );
+  },
+  pre: ({ className, ...props }: ComponentPropsWithoutRef<"pre">) => {
+    const isShiki = "data-theme" in props;
+    // Shiki <pre> lives inside <figure data-rehype-pretty-code-figure>, which
+    // owns vertical margin; horizontal padding lives on [data-line] so line
+    // highlights span edge-to-edge.
+    const baseClass = isShiki
+      ? "overflow-x-auto rounded-lg border border-border bg-surface py-4 font-mono text-sm leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      : "my-6 overflow-x-auto rounded-lg border border-border bg-surface p-4 font-mono text-sm leading-relaxed [&>code]:bg-transparent [&>code]:p-0";
+    return (
+      <pre
+        className={className ? `${baseClass} ${className}` : baseClass}
+        {...props}
+      />
+    );
+  },
   blockquote: (props: ComponentPropsWithoutRef<"blockquote">) => (
     <blockquote
       className="my-6 border-l-4 border-brand bg-accent-soft py-2 pr-4 pl-4 text-muted"
@@ -101,7 +139,10 @@ export function MdxContent({ source }: { source: string }) {
       source={source}
       components={components}
       options={{
-        mdxOptions: { remarkPlugins: [remarkGfm], rehypePlugins: [rehypeSlug] },
+        mdxOptions: {
+          remarkPlugins: [remarkGfm],
+          rehypePlugins: [rehypeSlug, [rehypePrettyCode, prettyCodeOptions]],
+        },
       }}
     />
   );

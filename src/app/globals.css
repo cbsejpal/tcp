@@ -54,3 +54,68 @@ body {
   background: var(--background);
   color: var(--foreground);
 }
+
+/* Shiki / rehype-pretty-code dual-theme syntax highlighting */
+[data-rehype-pretty-code-figure] {
+  margin-block: 1.5rem;
+}
+
+[data-rehype-pretty-code-title] {
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: 0.5rem 0.5rem 0 0;
+  background-color: var(--accent-soft);
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+}
+
+[data-rehype-pretty-code-title] + pre {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+[data-rehype-pretty-code-figure] code[data-theme*=" "] {
+  counter-reset: line;
+}
+
+[data-rehype-pretty-code-figure] code[data-theme*=" "],
+[data-rehype-pretty-code-figure] code[data-theme*=" "] span {
+  color: var(--shiki-light);
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-rehype-pretty-code-figure] code[data-theme*=" "],
+  [data-rehype-pretty-code-figure] code[data-theme*=" "] span {
+    color: var(--shiki-dark);
+  }
+}
+
+[data-rehype-pretty-code-figure] [data-line] {
+  padding-inline: 1rem;
+  border-left: 2px solid transparent;
+}
+
+[data-rehype-pretty-code-figure] [data-highlighted-line] {
+  background-color: var(--accent-soft);
+  border-left-color: var(--brand);
+}
+
+[data-rehype-pretty-code-figure] [data-highlighted-chars] {
+  border-radius: 0.25rem;
+  background-color: var(--accent-soft);
+  padding: 0.125rem 0.25rem;
+}
+
+[data-rehype-pretty-code-figure] [data-line-numbers] > [data-line]::before {
+  counter-increment: line;
+  content: counter(line);
+  display: inline-block;
+  width: 1.5rem;
+  margin-right: 1rem;
+  text-align: right;
+  color: var(--muted);
+  user-select: none;
+}
