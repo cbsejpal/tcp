@@ -114,8 +114,10 @@ tcp/
     ├── components/blog/                       # Header, Footer, PostCard, MdxContent, Callout, Mermaid, NewsletterForm, SearchClient (M4-M6)
     └── app/
         ├── (cms)/                             # Isolated Keystatic UI route group (M3)
-        │   ├── layout.tsx
-        │   └── keystatic/[[...params]]/page.tsx
+        │   └── keystatic/
+        │       ├── layout.tsx
+        │       ├── keystatic.tsx
+        │       └── [[...params]]/page.tsx
         ├── api/
         │   ├── health/route.ts                # Deployment health endpoint (M2)
         │   └── keystatic/[...params]/route.ts # Dynamic Keystatic handler (force-dynamic; M3)
