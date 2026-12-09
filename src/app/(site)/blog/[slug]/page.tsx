@@ -31,7 +31,7 @@ export default async function BlogPostPage({
   const { frontmatter, content, readingTimeMinutes } = post;
 
   return (
-    <article className="flex-1">
+    <article>
       <header className="border-b border-border bg-gradient-to-b from-accent-soft to-background">
         <div className="mx-auto max-w-3xl px-6 py-12">
           <Link href="/blog" className="text-sm font-medium text-accent hover:underline">

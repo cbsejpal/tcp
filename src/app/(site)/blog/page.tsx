@@ -13,7 +13,7 @@ export default function BlogIndexPage() {
   const posts = getAllPosts();
 
   return (
-    <div className="flex-1">
+    <div>
       <section className="border-b border-border bg-gradient-to-b from-accent-soft to-background">
         <div className="mx-auto max-w-3xl px-6 py-14">
           <p className="text-sm font-semibold uppercase tracking-wide text-highlight">

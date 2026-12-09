@@ -7,6 +7,7 @@
  * highlight = sparing emphasis only ("Start Here" badge, markers)
  */
 :root {
+  color-scheme: light dark;
   --background: #f8fafc;
   --surface: #ffffff;
   --foreground: #0f172a;

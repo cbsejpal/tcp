@@ -6,7 +6,7 @@ export default function Home() {
   const pinned = getAllPosts().find((post) => post.frontmatter.pinned);
 
   return (
-    <div className="flex-1">
+    <div>
       <section className="border-b border-border bg-gradient-to-b from-accent-soft to-background">
         <div className="mx-auto max-w-3xl px-6 py-20">
           <p className="text-sm font-semibold uppercase tracking-wide text-highlight">
