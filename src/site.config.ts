@@ -57,6 +57,15 @@ export const topics = [
   { slug: "mcp", label: "MCP" },
 ] as const;
 
+const topicLabelBySlug: ReadonlyMap<string, string> = new Map(
+  topics.map((topic) => [topic.slug, topic.label]),
+);
+
+/** Returns the display label for a canonical topic slug, falling back to the slug. */
+export function getTopicLabel(slug: string): string {
+  return topicLabelBySlug.get(slug) ?? slug;
+}
+
 export type NewsletterConfig =
   | {
       mode: "form";
