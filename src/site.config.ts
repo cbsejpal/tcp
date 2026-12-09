@@ -20,6 +20,7 @@ export type NavLink = { label: string; href: string };
 export const navLinks: readonly NavLink[] = [
   { label: "Home", href: "/" },
   { label: "Blog", href: "/blog" },
+  { label: "About", href: "/about" },
 ];
 
 // Footer-only links (legal pages stay out of the main menu).
