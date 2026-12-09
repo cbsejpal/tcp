@@ -13,6 +13,7 @@
     "check:content": "node scripts/check-content.ts"
   },
   "dependencies": {
+    "@keystatic/core": "^0.6.10",
     "gray-matter": "^4.0.3",
     "next": "16.5.0",
     "next-mdx-remote": "^6.0.0",
