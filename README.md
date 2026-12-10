@@ -11,6 +11,7 @@ npm install           # Install pinned dependencies
 npm run dev           # Start local dev server at http://localhost:3000
 npm run lint          # Run ESLint (Next.js Core Web Vitals + TypeScript)
 npm run typecheck     # Generate Next.js route types + strict tsc --noEmit
+npm test              # Unit tests (node:test) for blog lib and Keystatic auth gate
 npm run build         # Production build & static prerender check
 npm run verify:smoke  # Smoke-test / and /api/health (set BASE_URL for live deploys)
 ```

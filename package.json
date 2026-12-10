@@ -9,6 +9,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\"",
     "verify:smoke": "node scripts/verify-smoke.mjs",
     "check:content": "node scripts/check-content.ts"
   },
