@@ -20,6 +20,12 @@ export const metadata: Metadata = {
   // No root canonical/url: they would be inherited by every page. Per-page
   // canonicals arrive with M5 slice 7. Upgrade twitter.card to
   // summary_large_image when the OG image ships (M6 slice 6).
+  // RSS autodiscovery only; no `canonical` here (see comment above).
+  alternates: {
+    types: {
+      "application/rss+xml": [{ url: "/rss.xml", title: `${brand.name} RSS` }],
+    },
+  },
   openGraph: {
     type: "website",
     siteName: brand.name,

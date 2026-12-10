@@ -71,7 +71,7 @@ flowchart LR
 - **Zero Lock-In:** Standard Next.js App Router + plain `.mdx` files in Git can move to Vercel, Cloudflare Workers, or self-hosted Docker/ECS with zero content migration.
 
 ### Layer 4 — Provider-Agnostic Newsletter & Syndication
-- **Full-Content RSS (`/rss.xml`):** Statically generated RSS 2.0 feed containing post summaries/content, publication dates, and tags under the anonymous **The Cloud Pundit** brand.
+- **RSS (`/rss.xml`):** Statically generated RSS 2.0 feed containing post summaries (title, permalink, description), publication dates, and topic categories under the anonymous **The Cloud Pundit** brand, with no author element. Full post HTML in the feed is a long-term optional nice-to-have: it needs a second MDX-to-HTML pipeline because `MdxContent` is an async server component with custom components (`Callout`, `Mermaid`, code blocks).
 - **Zero-SDK Subscription Component (`NewsletterForm.tsx`):**
   - Mode 1 (`NEXT_PUBLIC_NEWSLETTER_ACTION_URL`): Plain HTML `<form method="post">` with configurable email field name and optional hidden fields — compatible with Kit, Buttondown, Beehiiv, Brevo, or a future self-hosted AWS API Gateway + Lambda + SES endpoint.
   - Mode 2 (`NEXT_PUBLIC_NEWSLETTER_EXTERNAL_URL`): Clean hosted signup button fallback.
@@ -130,7 +130,7 @@ tcp/
         │   ├── newsletter/page.tsx
         │   ├── search/page.tsx
         │   ├── search-index.json/route.ts
-        │   ├── rss.xml/route.ts
+        │   ├── rss.xml/route.ts               # force-static, summaries only (M6)
         │   ├── blog/page.tsx
         │   ├── blog/[slug]/page.tsx
         │   ├── blog/[slug]/opengraph-image.tsx
@@ -153,7 +153,7 @@ tcp/
 | **ADR-003** | AWS Amplify Gen 3 Basic (`$0/mo`) in a Dedicated AWS Account | Permanent `$0/mo` free tier with pause-instead-of-bill behavior on Basic (even on paid AWS accounts), CloudFront CDN, native PR Previews, declarative `amplify.jsonc`, and clean blast-radius/billing isolation. |
 | **ADR-004** | Standard Git `sha1` Object Format | Live testing proved AWS Amplify Gen 3 Git-triggered clones fail on `sha256` repos with `GIT_CLONE_FAILED` (and zero CloudWatch logs), while identical `sha1` repos succeed on the first try. |
 | **ADR-005** | Server-Side HTTP Basic Auth Gate on `/keystatic*` & `/api/keystatic*` | Prevents unauthenticated visitors from inspecting Keystatic's GitHub-mode client bundle or discovering repository owner metadata, preserving strict site anonymity. |
-| **ADR-006** | Provider-Agnostic Newsletter (Full-Content `/rss.xml` + Generic HTML `<form>`) | Zero third-party JS SDKs, zero vendor lock-in, works with any RSS-to-email service (Kit, Buttondown, Beehiiv, future AWS SES), and keeps static page performance fast. |
+| **ADR-006** | Provider-Agnostic Newsletter (`/rss.xml` + Generic HTML `<form>`) | Zero third-party JS SDKs, zero vendor lock-in, works with any RSS-to-email service (Kit, Buttondown, Beehiiv, future AWS SES), and keeps static page performance fast. |
 | **ADR-007** | Draft-PR-Only AI Publishing via GitHub MCP | Preserves owner review before publication: AI agents open a feature branch + Draft PR (never pushing to `main`), CI validates Zod frontmatter + build, Amplify generates a live Preview URL, and the owner merges manually. |
 | **ADR-008** | **Accepted (2026-12-03):** Hybrid Local + Production Keystatic (`/keystatic` behind `src/proxy.ts`, CLI-only `preview`, CloudWatch `Middleware` alarm) | Live `M2` slice 4 spike on Amplify Gen 3 proved `@keystatic/core@^0.6.10` + `@keystatic/next@^5.0.5` build cleanly on Next.js 16.5 / React 19.3 (`32s` cloud build), `/` stays 100% static/cached (`0` Middleware/SSR invocations), `src/proxy.ts` enforces Basic Auth via `--secret` vars and blocks bots before `SSR` wakes up, GitHub OAuth `redirect_uri` and commits succeed (with a one-time 2nd Basic Auth prompt on fresh sessions due to RFC 7617 path-prefix caching), and official AWS docs confirm compute pause does not take down static CDN pages. Daily authoring uses `storage.kind = 'local'` locally; production `/keystatic` remains available for urgent/occasional browser edits, guarded by built-in AWS WAF + a free CloudWatch alarm on `Middleware ComputeDuration`. `preview` uses CLI-only deploys (`--git-branch ""`) so draft branches never burn redundant build compute. |
 
