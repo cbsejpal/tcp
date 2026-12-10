@@ -98,11 +98,22 @@ Next.js App Router uses **file-system routing**: folder paths map to URLs, and r
 | [`src/app/page.tsx`](../src/app/page.tsx) | Statically prerendered (`○ Static`) route component at `/` rendering the bare *The Cloud Pundit* placeholder until `M4` builds the full blog shell. | Static HTML view served from S3/CloudFront. |
 | `src/app/icon.png` | **The Cloud Pundit** 512×512 PNG favicon (migrated from the existing `thecloudpundit.com` site). Next.js automatically injects the `<link rel="icon">` HTML tag via file convention. | Spring Boot static `favicon` auto-configuration. |
 
+### Infrastructure as Code (`infra/`)
+A separate npm project (own `package.json`, lockfile, and `tsconfig.json`; excluded from the site's `tsconfig.json` and ESLint so `next build` never touches it). Only AWS-side resources that Amplify does not manage live here.
+
+| Path | Purpose | Java / AWS Mental Model |
+| :--- | :--- | :--- |
+| [`infra/lib/ops-alerts-stack.ts`](../infra/lib/ops-alerts-stack.ts) | `OpsAlertsStack`: one SSL-enforced SNS topic and one CloudWatch alarm on `AWS/AmplifyGen3` `ComputeDuration` (`ComputeType=Middleware`, `EnvironmentName=production`; `Sum` over 15 min, threshold `600,000` ms, missing data = not breaching). Implements the `ADR-008` bot-compute early warning. | A CloudFormation template written in code. |
+| [`infra/bin/tcp-infra.ts`](../infra/bin/tcp-infra.ts) | CDK app entry. Account and region come from the active AWS CLI profile (`CDK_DEFAULT_*`), never committed. | `main()` that instantiates the stack. |
+| [`infra/lib/ops-alerts-stack.test.ts`](../infra/lib/ops-alerts-stack.test.ts) | Template assertion tests (`node --test`). | JUnit test over a synthesized template. |
+
+Commands (run from `infra/`): `npm ci`, `npm run typecheck`, `npm test`, `npm run synth` (strict, no AWS calls, no credentials). `npm run diff` and `npm run deploy` need credentials. **Before the first deploy:** confirm the `AppName`/`EnvironmentName` dimension values and the region against the live `AWS/AmplifyGen3` metrics (`aws cloudwatch list-metrics --namespace AWS/AmplifyGen3`), run `cdk bootstrap` once for the account/region, and `cdk diff`. Then subscribe an email to the topic (the topic ARN is a stack output). The stack has not been deployed yet.
+
 ### Verification Scripts (`scripts/`)
 | Path | Purpose | Java / AWS Mental Model |
 | :--- | :--- | :--- |
 | [`scripts/verify-smoke.mjs`](../scripts/verify-smoke.mjs) | Zero-dependency Node script using native `fetch` to verify the static `/` locally or against a live Amplify URL via `BASE_URL=https://... npm run verify:smoke`. | Lightweight integration smoke check. |
-| [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) | GitHub Actions safety gate on every push to `main` and every PR (Node 24 to match Amplify cloud builds, read-only token, superseded runs cancelled). Runs `npm ci`, then `check:content`, `lint`, `typecheck`, `test`, `build`. Needs no secrets. | CodeBuild/Jenkins verify stage (`mvn verify`). |
+| [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) | GitHub Actions safety gate on every push to `main` and every PR (Node 24 to match Amplify cloud builds, read-only token, superseded runs cancelled). Job `verify` runs `npm ci`, then `check:content`, `lint`, `typecheck`, `test`, `build`. Job `infra` runs typecheck, tests, and `cdk synth --strict` inside `infra/`. Needs no secrets and never deploys. | CodeBuild/Jenkins verify stage (`mvn verify`). |
 | [`scripts/check-content.ts`](../scripts/check-content.ts) | Content gate. Imports the loader with relative `.ts` imports (no `@/` alias, since plain Node does not resolve it), so `package.json` sets `"type": "module"` and `tsconfig.json` sets `allowImportingTsExtensions`. | Build-time validation step in CI. |
 
 ### Static Assets (`public/`)

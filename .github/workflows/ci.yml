@@ -40,3 +40,28 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+
+  # Separate CDK project (infra/) with its own lockfile. Synth makes no AWS calls
+  # and needs no credentials; nothing here deploys.
+  infra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: infra/package-lock.json
+
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Synth (strict)
+        run: npm run synth

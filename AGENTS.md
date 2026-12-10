@@ -25,3 +25,4 @@
 ## Verification Commands
 - Docs-only slices: verify all relative Markdown links, Mermaid syntax balance, and zero PII/secret leaks.
 - App slices (`M2`+): run `npm run lint && npm run typecheck && npm test && npm run build` (plus `npm run check:content` from `M3` onward) and verify rendered pages locally before committing.
+- Infra slices (`infra/`): run `cd infra && npm run typecheck && npm test && npm run synth`. Never `cdk deploy` without owner approval and a verified `--profile`/region.
