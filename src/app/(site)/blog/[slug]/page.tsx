@@ -9,6 +9,7 @@ import { TableOfContents } from "@/components/TableOfContents";
 import { getAdjacentPosts, getRelatedPosts } from "@/lib/blog/navigation";
 import { getAllPosts, getPostBySlug, getSeriesPosts } from "@/lib/blog/posts";
 import { formatIsoDate } from "@/lib/format-date";
+import { getTopicLabel } from "@/site.config";
 
 // Only slugs returned below exist; anything else is a 404 (pure SSG).
 export const dynamicParams = false;
@@ -77,7 +78,12 @@ export default async function BlogPostPage({
                 key={tag}
                 className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent"
               >
-                {tag}
+                <Link
+                  href={`/tags/${tag}`}
+                  className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                >
+                  {getTopicLabel(tag)}
+                </Link>
               </li>
             ))}
           </ul>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PostCard } from "@/components/PostCard";
 import { getAllPosts } from "@/lib/blog/posts";
 import { brand } from "@/site.config";
@@ -20,6 +21,14 @@ export default function BlogIndexPage() {
           </p>
           <h1 className="mt-2 text-4xl font-semibold tracking-tight">Blog</h1>
           <p className="mt-3 max-w-xl text-muted">{brand.description}</p>
+          <p className="mt-4">
+            <Link
+              href="/tags"
+              className="text-sm font-medium text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            >
+              Browse by topic →
+            </Link>
+          </p>
         </div>
       </section>
 

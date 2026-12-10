@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PostCard } from "@/components/PostCard";
 import { getAllPosts } from "@/lib/blog/posts";
+import { getTopicCounts } from "@/lib/blog/tags";
 import { brand, topics } from "@/site.config";
 
 const MAX_LATEST_POSTS = 5;
@@ -12,16 +13,7 @@ export default function Home() {
     .filter((post) => post.slug !== pinned?.slug)
     .slice(0, MAX_LATEST_POSTS);
 
-  const topicCounts = new Map<string, number>();
-  for (const post of posts) {
-    for (const tag of post.frontmatter.tags) {
-      topicCounts.set(tag, (topicCounts.get(tag) ?? 0) + 1);
-    }
-  }
-  const activeTopics = topics
-    .map((topic) => ({ ...topic, count: topicCounts.get(topic.slug) ?? 0 }))
-    .filter((topic) => topic.count > 0)
-    .sort((a, b) => b.count - a.count);
+  const activeTopics = getTopicCounts(posts, topics);
 
   return (
     <div>
@@ -103,12 +95,14 @@ export default function Home() {
             </h2>
             <ul className="flex flex-wrap gap-2">
               {activeTopics.map((topic) => (
-                <li
-                  key={topic.slug}
-                  className="rounded-full border border-border bg-surface px-3 py-1 text-sm font-medium text-accent"
-                >
-                  {topic.label}
-                  <span className="ml-1.5 text-muted">{topic.count}</span>
+                <li key={topic.slug}>
+                  <Link
+                    href={`/tags/${topic.slug}`}
+                    className="inline-block rounded-full border border-border bg-surface px-3 py-1 text-sm font-medium text-accent hover:border-brand hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                  >
+                    {topic.label}
+                    <span className="ml-1.5 text-muted">{topic.count}</span>
+                  </Link>
                 </li>
               ))}
             </ul>

@@ -79,7 +79,12 @@ export function PostCard({ post, headingLevel = "h2" }: PostCardProps) {
             key={tag}
             className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent"
           >
-            {getTopicLabel(tag)}
+            <Link
+              href={`/tags/${tag}`}
+              className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            >
+              {getTopicLabel(tag)}
+            </Link>
           </li>
         ))}
       </ul>
