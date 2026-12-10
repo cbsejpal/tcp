@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { getAdjacentPosts } from "./navigation.ts";
+import { getAdjacentPosts, getRelatedPosts } from "./navigation.ts";
 
 function post(slug: string, pubDate: string, extra: object = {}) {
   return { slug, frontmatter: { pubDate, ...extra } };
@@ -56,5 +56,52 @@ describe("getAdjacentPosts", () => {
     assert.equal(getAdjacentPosts(input, "pinned-old").newer?.slug, "recent");
     assert.equal(getAdjacentPosts(input, "recent").older?.slug, "pinned-old");
     assert.deepEqual(input.map((p) => p.slug), snapshot);
+  });
+});
+
+describe("getRelatedPosts", () => {
+  function tagged(slug: string, pubDate: string, tags: string[]) {
+    return { slug, frontmatter: { pubDate, tags } };
+  }
+  const current = tagged("current", "2026-06-01", ["aws", "rag", "mcp"]);
+  const slugs = (list: { slug: string }[]) => list.map((p) => p.slug);
+
+  it("ranks by shared tag count, then newest, then slug", () => {
+    const posts = [
+      current,
+      tagged("one-old", "2026-01-01", ["aws"]),
+      tagged("two", "2026-02-01", ["aws", "rag"]),
+      tagged("one-new", "2026-05-01", ["mcp"]),
+      tagged("one-new-b", "2026-05-01", ["aws"]),
+    ];
+    assert.deepEqual(slugs(getRelatedPosts(posts, current)), [
+      "two",
+      "one-new",
+      "one-new-b",
+    ]);
+  });
+
+  it("excludes the current post and posts with no shared tag", () => {
+    const posts = [current, tagged("other", "2026-01-01", ["python"])];
+    assert.deepEqual(getRelatedPosts(posts, current), []);
+  });
+
+  it("limits results, defaulting to 3", () => {
+    const posts = ["a", "b", "c", "d"].map((s) =>
+      tagged(s, "2026-01-01", ["aws"]),
+    );
+    assert.equal(getRelatedPosts(posts, current).length, 3);
+    assert.equal(getRelatedPosts(posts, current, 2).length, 2);
+    assert.deepEqual(getRelatedPosts(posts, current, 0), []);
+  });
+
+  it("counts a repeated tag once and handles a current post with no tags", () => {
+    const dup = tagged("dup", "2026-01-01", ["aws", "aws", "aws"]);
+    const real = tagged("real", "2026-01-01", ["aws", "rag"]);
+    assert.deepEqual(slugs(getRelatedPosts([dup, real], current)), ["real", "dup"]);
+    assert.deepEqual(
+      getRelatedPosts([real], { slug: "x", frontmatter: { tags: [] } }),
+      [],
+    );
   });
 });

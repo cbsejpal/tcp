@@ -3,9 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MdxContent } from "@/components/MdxContent";
 import { PostNav } from "@/components/PostNav";
+import { RelatedPosts } from "@/components/RelatedPosts";
 import { SeriesNav } from "@/components/SeriesNav";
 import { TableOfContents } from "@/components/TableOfContents";
-import { getAdjacentPosts } from "@/lib/blog/navigation";
+import { getAdjacentPosts, getRelatedPosts } from "@/lib/blog/navigation";
 import { getAllPosts, getPostBySlug, getSeriesPosts } from "@/lib/blog/posts";
 import { formatIsoDate } from "@/lib/format-date";
 
@@ -36,7 +37,9 @@ export default async function BlogPostPage({
   const seriesPosts = frontmatter.series
     ? getSeriesPosts(frontmatter.series)
     : [];
-  const { older, newer } = getAdjacentPosts(getAllPosts(), post.slug);
+  const allPosts = getAllPosts();
+  const { older, newer } = getAdjacentPosts(allPosts, post.slug);
+  const relatedPosts = getRelatedPosts(allPosts, post);
 
   return (
     <article>
@@ -91,6 +94,7 @@ export default async function BlogPostPage({
           )}
           <TableOfContents headings={headings} variant="inline" />
           <MdxContent source={content} />
+          <RelatedPosts posts={relatedPosts} />
           <PostNav older={older} newer={newer} />
         </div>
         <div className="xl:col-start-3 xl:max-w-64 xl:pr-6">
