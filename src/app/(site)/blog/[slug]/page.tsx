@@ -8,8 +8,13 @@ import { SeriesNav } from "@/components/SeriesNav";
 import { TableOfContents } from "@/components/TableOfContents";
 import { getAdjacentPosts, getRelatedPosts } from "@/lib/blog/navigation";
 import { getAllPosts, getPostBySlug, getSeriesPosts } from "@/lib/blog/posts";
+import {
+  buildBlogPostingJsonLd,
+  getPostUrl,
+  serializeJsonLd,
+} from "@/lib/blog/structured-data";
 import { formatIsoDate } from "@/lib/format-date";
-import { getTopicLabel } from "@/site.config";
+import { brand, getTopicLabel, siteUrl } from "@/site.config";
 
 // Only slugs returned below exist; anything else is a 404 (pure SSG).
 export const dynamicParams = false;
@@ -23,9 +28,24 @@ export async function generateMetadata({
 }: PageProps<"/blog/[slug]">): Promise<Metadata> {
   const post = getPostBySlug((await params).slug);
   if (!post) return {};
+  const { title, description, pubDate, updatedDate, tags } = post.frontmatter;
+  const url = getPostUrl(siteUrl, post.slug);
   return {
-    title: post.frontmatter.title,
-    description: post.frontmatter.description,
+    title,
+    description,
+    // Every post is the original, so its canonical is its own URL.
+    alternates: { canonical: url },
+    // A page-level openGraph replaces the root one, so siteName is repeated.
+    openGraph: {
+      type: "article",
+      url,
+      siteName: brand.name,
+      title,
+      description,
+      publishedTime: pubDate,
+      modifiedTime: updatedDate ?? pubDate,
+      tags: tags.map(getTopicLabel),
+    },
   };
 }
 
@@ -41,9 +61,19 @@ export default async function BlogPostPage({
   const allPosts = getAllPosts();
   const { older, newer } = getAdjacentPosts(allPosts, post.slug);
   const relatedPosts = getRelatedPosts(allPosts, post);
+  const jsonLd = buildBlogPostingJsonLd({
+    siteUrl,
+    brandName: brand.name,
+    post,
+    topicLabel: getTopicLabel,
+  });
 
   return (
     <article>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+      />
       <header className="border-b border-border bg-gradient-to-b from-accent-soft to-background">
         <div className="mx-auto max-w-3xl px-6 py-12">
           <Link href="/blog" className="text-sm font-medium text-accent hover:underline">

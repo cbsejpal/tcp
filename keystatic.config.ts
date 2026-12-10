@@ -153,10 +153,6 @@ export default config({
           label: "Cover Image Alt Text",
           description: "Required whenever Cover Image is set.",
         }),
-        canonicalUrl: fields.url({
-          label: "Canonical URL (optional)",
-          description: "Set only when syndicating from another original URL.",
-        }),
         content: fields.mdx({
           label: "Content",
           extension: "mdx",

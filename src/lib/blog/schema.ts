@@ -31,7 +31,6 @@ export function createPostSchema(topicSlugs: readonly [string, ...string[]]) {
       seriesOrder: z.number().int().positive().optional(),
       coverImage: z.string().startsWith("/").optional(),
       coverAlt: z.string().min(1).optional(),
-      canonicalUrl: z.union([z.literal(""), z.url()]).optional(),
     })
     .strict()
     .refine((post) => !post.coverImage || !!post.coverAlt, {

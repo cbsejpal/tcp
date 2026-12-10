@@ -17,8 +17,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: brand.name, template: `%s | ${brand.name}` },
   description: brand.description,
-  // No root canonical/url: they would be inherited by every page. Per-page
-  // canonicals arrive with M5 slice 7. Upgrade twitter.card to
+  // No root canonical/url: they would be inherited by every page. Each page
+  // sets its own (posts do in blog/[slug]/page.tsx). Upgrade twitter.card to
   // summary_large_image when the OG image ships (M6 slice 6).
   // RSS autodiscovery only; no `canonical` here (see comment above).
   alternates: {

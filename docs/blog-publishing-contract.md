@@ -35,9 +35,10 @@ series: "AWS Amplify Gen 3 Field Notes"   # Optional; groups multi-part series v
 seriesOrder: 2                            # Optional positive integer; orders posts within a series
 coverImage: "/images/blog/example/cover.png"  # Optional
 coverAlt: "Architecture diagram"              # Optional (required if coverImage is set)
-canonicalUrl: ""                              # Optional (for syndicated posts only)
 ---
 ```
+
+> **Canonical URLs:** There is no `canonicalUrl` field. Every post is the original, so its `<link rel="canonical">` is always its own `https://thecloudpundit.com/blog/<slug>` (set in `generateMetadata`). When you syndicate to Dev.to, Medium, or similar, set the canonical URL **on the external copy** to that same address. The schema is `.strict()`, so a stray `canonicalUrl` in frontmatter fails `check:content`.
 
 ### Field Rules
 - **`title`** *(required, string, 10–120 chars)*: Clear, specific technical title (avoid clickbait).
