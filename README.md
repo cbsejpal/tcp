@@ -18,6 +18,7 @@ npm run verify:smoke  # Smoke-test / (static, 0 compute; set BASE_URL for live d
 
 ## Documentation Hub (`docs/`)
 - [`docs/roadmap-and-features.md`](docs/roadmap-and-features.md) — Current status, next atomic PR, Milestones `M0`–`M7` breakdown, and initial technical content backlog.
+- [`docs/changelog.md`](docs/changelog.md) — Full history of completed milestone slices (older entries moved out of the roadmap's status box).
 - [`docs/architecture.md`](docs/architecture.md) — System architecture diagram, layer-by-layer design (SSG blog, isolated Basic-Auth-gated Keystatic SSR, provider-agnostic RSS/newsletter), ADRs, and verification criteria.
 - [`docs/project-structure-and-commands.md`](docs/project-structure-and-commands.md) — Exact scaffolding & verification commands plus a file-by-file walkthrough of the Next.js codebase (with Java/AWS mental models).
 - [`docs/blog-publishing-contract.md`](docs/blog-publishing-contract.md) — Canonical `content/blog/*.mdx` frontmatter contract, anonymization checklist, and GitHub MCP Draft PR publishing workflow.

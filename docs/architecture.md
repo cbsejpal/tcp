@@ -91,9 +91,10 @@ tcp/
 ├── next.config.ts                             # Next.js config (--no-cache-components; M2)
 ├── .env.example                               # Env var contract (no real secrets)
 ├── .github/
-│   └── workflows/ci.yml                       # Content check + typecheck + lint + build (M7)
+│   └── workflows/ci.yml                       # verify (content, lint, typecheck, test, build) + infra (synth) jobs
 ├── docs/
 │   ├── roadmap-and-features.md                # Current status, Milestones M0-M7, content backlog
+│   ├── changelog.md                           # History of completed slices (moved out of the status box)
 │   ├── architecture.md                        # System diagram, layers, ADRs, verification
 │   ├── blog-publishing-contract.md            # Frontmatter contract & MCP Draft PR workflow
 │   ├── planning-decisions.md                  # Sanitized decision log
@@ -105,6 +106,7 @@ tcp/
 │   └── images/blog/                           # Post assets organized by slug
 ├── scripts/
 │   └── check-content.ts                       # Zod frontmatter validation CLI (M3)
+├── infra/                                     # Separate AWS CDK project: SNS topic + Middleware compute alarm
 └── src/
     ├── site.config.ts                         # Anonymous brand & newsletter config (M3)
     ├── proxy.ts                               # Server-side Basic Auth gate for /keystatic* (M3)
