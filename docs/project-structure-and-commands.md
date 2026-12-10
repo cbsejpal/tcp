@@ -14,7 +14,7 @@
 | `npm run typecheck` | Runs `next typegen && tsc --noEmit` to generate route types and verify strict TypeScript with zero JS output. | Generating protobuf/OpenAPI stubs + strict `javac` compile check. |
 | `npm run build` | Compiles the production bundle and prerenders static pages into `.next/`. | `mvn package` producing the deployable production artifact. |
 | `npm run start` | Serves the production build from `.next/` locally (run after `npm run build`). | Running `java -jar target/app.jar` locally. |
-| `npm run verify:smoke` | Runs `scripts/verify-smoke.mjs` against `BASE_URL` (defaults to `http://localhost:3000`) to verify `/` (200 + brand/tagline) and `/api/health` (200 + `no-store` + JSON payload). | Post-deploy smoke test / synthetic health probe. |
+| `npm run verify:smoke` | Runs `scripts/verify-smoke.mjs` against `BASE_URL` (defaults to `http://localhost:3000`) to verify `/` (200 + brand/tagline) (static, `0` compute). `/api/health` was removed after `M2` because every hit woke SSR compute on Basic. | Post-deploy smoke test / synthetic health probe. |
 | `npm test` | Runs `node --test "src/**/*.test.ts"` (Node's built-in runner, no extra dependency). Covers `src/lib/blog/posts.test.ts` (reading time, headings, Zod refinements, loader sorting/drafts/series/errors using a temp directory) and `src/lib/keystatic-auth.test.ts` (Basic Auth gate decisions). Test files import with relative `.ts` paths, like `check:content`. | `mvn test` (JUnit 5 + `@TempDir`). |
 | `npm run check:content` | Runs `scripts/check-content.ts` (Node runs `.ts` natively, Node 23.6+): validates every `content/blog/*.mdx` including drafts against the Zod schema and rejects duplicate `series` + `seriesOrder` pairs. Exits `1` on failure. | `mvn validate` / a Bean Validation pass over every config file. |
 
@@ -96,13 +96,12 @@ Next.js App Router uses **file-system routing**: folder paths map to URLs, and r
 | [`src/app/layout.tsx`](../src/app/layout.tsx) | Root HTML shell (`<html>`, `<body>`) wrapping every route, loading `Geist` and `Geist_Mono` fonts via `next/font/google`, and defining default `<title>` / `<meta>` metadata. | Base Thymeleaf/JSP layout template. |
 | [`src/app/globals.css`](../src/app/globals.css) | Global stylesheet importing Tailwind CSS v4 (`@import "tailwindcss";`) and defining CSS custom properties for light/dark background & foreground colors. | Global base CSS stylesheet. |
 | [`src/app/page.tsx`](../src/app/page.tsx) | Statically prerendered (`○ Static`) route component at `/` rendering the bare *The Cloud Pundit* placeholder until `M4` builds the full blog shell. | Static HTML view served from S3/CloudFront. |
-| [`src/app/api/health/route.ts`](../src/app/api/health/route.ts) | Dynamic (`ƒ Dynamic`, `force-dynamic`, `Cache-Control: no-store`) Route Handler at `/api/health` returning `{ status: "ok", service, timestamp }` to verify live SSR compute on Amplify Gen 3. | Spring `@RestController` `@GetMapping("/api/health")` / Actuator health endpoint. |
 | `src/app/icon.png` | **The Cloud Pundit** 512×512 PNG favicon (migrated from the existing `thecloudpundit.com` site). Next.js automatically injects the `<link rel="icon">` HTML tag via file convention. | Spring Boot static `favicon` auto-configuration. |
 
 ### Verification Scripts (`scripts/`)
 | Path | Purpose | Java / AWS Mental Model |
 | :--- | :--- | :--- |
-| [`scripts/verify-smoke.mjs`](../scripts/verify-smoke.mjs) | Zero-dependency Node script using native `fetch` to verify `/` and `/api/health` locally or against a live Amplify URL via `BASE_URL=https://... npm run verify:smoke`. | Lightweight integration smoke check. |
+| [`scripts/verify-smoke.mjs`](../scripts/verify-smoke.mjs) | Zero-dependency Node script using native `fetch` to verify the static `/` locally or against a live Amplify URL via `BASE_URL=https://... npm run verify:smoke`. | Lightweight integration smoke check. |
 | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) | GitHub Actions safety gate on every push to `main` and every PR (Node 24 to match Amplify cloud builds, read-only token, superseded runs cancelled). Runs `npm ci`, then `check:content`, `lint`, `typecheck`, `test`, `build`. Needs no secrets. | CodeBuild/Jenkins verify stage (`mvn verify`). |
 | [`scripts/check-content.ts`](../scripts/check-content.ts) | Content gate. Imports the loader with relative `.ts` imports (no `@/` alias, since plain Node does not resolve it), so `package.json` sets `"type": "module"` and `tsconfig.json` sets `allowImportingTsExtensions`. | Build-time validation step in CI. |
 

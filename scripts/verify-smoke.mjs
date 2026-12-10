@@ -24,35 +24,8 @@ async function verifyHome() {
   console.log(`PASS  GET ${baseUrl}/ (200)`);
 }
 
-async function verifyHealth() {
-  const res = await fetch(`${baseUrl}/api/health`);
-  assert(res.status === 200, `GET /api/health expected 200, got ${res.status}`);
-
-  const cacheControl = res.headers.get("cache-control") ?? "";
-  assert(
-    cacheControl.includes("no-store"),
-    `GET /api/health expected Cache-Control to include no-store, got "${cacheControl}"`,
-  );
-
-  const body = await res.json();
-  assert(body.status === "ok", `Expected status "ok", got ${body.status}`);
-  assert(
-    body.service === "thecloudpundit",
-    `Expected service "thecloudpundit", got ${body.service}`,
-  );
-  assert(
-    typeof body.timestamp === "string" && !Number.isNaN(Date.parse(body.timestamp)),
-    `Expected valid ISO timestamp, got ${body.timestamp}`,
-  );
-
-  console.log(
-    `PASS  GET ${baseUrl}/api/health (200, timestamp=${body.timestamp})`,
-  );
-}
-
 try {
   await verifyHome();
-  await verifyHealth();
   console.log("All smoke checks passed.");
 } catch (error) {
   console.error(
