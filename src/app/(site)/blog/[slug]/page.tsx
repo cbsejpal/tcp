@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MdxContent } from "@/components/MdxContent";
-import { getAllPosts, getPostBySlug } from "@/lib/blog/posts";
+import { SeriesNav } from "@/components/SeriesNav";
+import { TableOfContents } from "@/components/TableOfContents";
+import { getAllPosts, getPostBySlug, getSeriesPosts } from "@/lib/blog/posts";
 import { formatIsoDate } from "@/lib/format-date";
 
 // Only slugs returned below exist; anything else is a 404 (pure SSG).
@@ -28,7 +30,10 @@ export default async function BlogPostPage({
 }: PageProps<"/blog/[slug]">) {
   const post = getPostBySlug((await params).slug);
   if (!post) notFound();
-  const { frontmatter, content, readingTimeMinutes } = post;
+  const { frontmatter, content, readingTimeMinutes, headings } = post;
+  const seriesPosts = frontmatter.series
+    ? getSeriesPosts(frontmatter.series)
+    : [];
 
   return (
     <article>
@@ -72,8 +77,21 @@ export default async function BlogPostPage({
           </ul>
         </div>
       </header>
-      <div className="mx-auto max-w-3xl px-6 py-10">
-        <MdxContent source={content} />
+      <div className="py-10 xl:grid xl:grid-cols-[1fr_minmax(0,48rem)_1fr] xl:items-start">
+        <div className="mx-auto w-full max-w-3xl px-6 xl:col-start-2">
+          {frontmatter.series && (
+            <SeriesNav
+              series={frontmatter.series}
+              posts={seriesPosts}
+              currentSlug={post.slug}
+            />
+          )}
+          <TableOfContents headings={headings} variant="inline" />
+          <MdxContent source={content} />
+        </div>
+        <div className="xl:col-start-3 xl:max-w-64 xl:pr-6">
+          <TableOfContents headings={headings} variant="sidebar" />
+        </div>
       </div>
     </article>
   );

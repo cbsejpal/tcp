@@ -150,8 +150,30 @@ export function createPostLoader(options: PostLoaderOptions = {}) {
     return getAllPosts().find((post) => post.slug === slug);
   }
 
-  return { getAllPosts, getAllPostsIncludingDrafts, getPostBySlug };
+  /** Published posts in a series, ordered by seriesOrder then pubDate. */
+  function getSeriesPosts(series: string): Post[] {
+    return getAllPosts()
+      .filter((post) => post.frontmatter.series === series)
+      .sort(
+        (a, b) =>
+          (a.frontmatter.seriesOrder ?? Number.MAX_SAFE_INTEGER) -
+            (b.frontmatter.seriesOrder ?? Number.MAX_SAFE_INTEGER) ||
+          a.frontmatter.pubDate.localeCompare(b.frontmatter.pubDate) ||
+          a.slug.localeCompare(b.slug),
+      );
+  }
+
+  return {
+    getAllPosts,
+    getAllPostsIncludingDrafts,
+    getPostBySlug,
+    getSeriesPosts,
+  };
 }
 
-export const { getAllPosts, getAllPostsIncludingDrafts, getPostBySlug } =
-  createPostLoader();
+export const {
+  getAllPosts,
+  getAllPostsIncludingDrafts,
+  getPostBySlug,
+  getSeriesPosts,
+} = createPostLoader();
