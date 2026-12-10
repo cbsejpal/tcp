@@ -1,4 +1,5 @@
 import { collection, config, fields } from "@keystatic/core";
+import { wrapper } from "@keystatic/core/content-components";
 import { brand, topics } from "./src/site.config.ts";
 
 const PLACEHOLDER_OWNER = "placeholder-owner";
@@ -165,6 +166,27 @@ export default config({
               directory: "public/images/blog",
               publicPath: "/images/blog/",
             },
+          },
+          components: {
+            Callout: wrapper({
+              label: "Callout",
+              description: "Highlight a note, tip, warning, or trade-off.",
+              schema: {
+                type: fields.select({
+                  label: "Type",
+                  options: [
+                    { label: "Note", value: "note" },
+                    { label: "Tip", value: "tip" },
+                    { label: "Warning", value: "warning" },
+                    { label: "Trade-off", value: "tradeoff" },
+                  ],
+                  defaultValue: "note",
+                }),
+                title: fields.text({
+                  label: "Title (optional)",
+                }),
+              },
+            }),
           },
         }),
       },

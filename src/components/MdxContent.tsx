@@ -1,4 +1,8 @@
-import type { ComponentPropsWithoutRef } from "react";
+import {
+  isValidElement,
+  type ComponentPropsWithoutRef,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import rehypePrettyCode, {
@@ -6,13 +10,16 @@ import rehypePrettyCode, {
 } from "rehype-pretty-code";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
+import { Callout } from "@/components/Callout";
+import { CopyCodeButton } from "@/components/CopyCodeButton";
 
 /**
  * Server-side MDX renderer (build-time SSG).
  * - remark-gfm: tables, task lists, strikethrough.
  * - rehype-slug: heading ids matching extractHeadings() in src/lib/blog/posts.ts.
- * - rehype-pretty-code: build-time dual-theme Shiki highlighting (zero client JS).
- * CopyCodeButton, Callout, and Mermaid arrive in subsequent M5 slices.
+ * - rehype-pretty-code: build-time dual-theme Shiki highlighting + CopyCodeButton.
+ * - Callout: server-rendered note/tip/warning/tradeoff blocks.
+ * Mermaid arrives in the next M5 slice.
  */
 export const prettyCodeOptions: RehypePrettyCodeOptions = {
   theme: {
@@ -31,7 +38,28 @@ export const prettyCodeOptions: RehypePrettyCodeOptions = {
       node.children = [{ type: "text", value: " " }];
     }
   },
+  transformers: [
+    {
+      // Preserve the exact pre-highlighted source for CopyCodeButton (stripped before DOM).
+      pre(node) {
+        node.properties["data-raw"] = this.source;
+      },
+    },
+  ],
 };
+
+function extractPlainText(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") {
+    return String(node);
+  }
+  if (Array.isArray(node)) {
+    return node.map(extractPlainText).join("");
+  }
+  if (isValidElement<{ children?: ReactNode }>(node)) {
+    return extractPlainText(node.props.children);
+  }
+  return "";
+}
 const linkClass =
   "text-accent underline underline-offset-4 hover:text-highlight";
 
@@ -90,21 +118,38 @@ const components = {
       />
     );
   },
-  pre: ({ className, ...props }: ComponentPropsWithoutRef<"pre">) => {
+  pre: ({
+    className,
+    children,
+    "data-raw": dataRaw,
+    ...props
+  }: ComponentPropsWithoutRef<"pre"> & { "data-raw"?: string }) => {
     const isShiki = "data-theme" in props;
+    const rawCode =
+      typeof dataRaw === "string" ? dataRaw : extractPlainText(children);
     // Shiki <pre> lives inside <figure data-rehype-pretty-code-figure>, which
     // owns vertical margin; horizontal padding lives on [data-line] so line
-    // highlights span edge-to-edge.
+    // highlights span edge-to-edge. Wrapping in [data-code-block] keeps
+    // CopyCodeButton pinned when <pre> scrolls horizontally.
     const baseClass = isShiki
       ? "overflow-x-auto rounded-lg border border-border bg-surface py-4 font-mono text-sm leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-      : "my-6 overflow-x-auto rounded-lg border border-border bg-surface p-4 font-mono text-sm leading-relaxed [&>code]:bg-transparent [&>code]:p-0";
+      : "overflow-x-auto rounded-lg border border-border bg-surface py-4 pr-20 pl-4 font-mono text-sm leading-relaxed [&>code]:bg-transparent [&>code]:p-0";
     return (
-      <pre
-        className={className ? `${baseClass} ${className}` : baseClass}
-        {...props}
-      />
+      <div
+        data-code-block=""
+        className={isShiki ? "group relative" : "group relative my-6"}
+      >
+        <pre
+          className={className ? `${baseClass} ${className}` : baseClass}
+          {...props}
+        >
+          {children}
+        </pre>
+        {rawCode.trim().length > 0 && <CopyCodeButton text={rawCode} />}
+      </div>
     );
   },
+  Callout,
   blockquote: (props: ComponentPropsWithoutRef<"blockquote">) => (
     <blockquote
       className="my-6 border-l-4 border-brand bg-accent-soft py-2 pr-4 pl-4 text-muted"
