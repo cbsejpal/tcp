@@ -136,7 +136,8 @@ tcp/
         │   ├── blog/[slug]/opengraph-image.tsx
         │   ├── tags/page.tsx
         │   ├── tags/[tag]/page.tsx
-        │   └── not-found.tsx
+        │   └── not-found.tsx                  # notFound() inside the shell (shares NotFoundContent)
+        ├── not-found.tsx                      # Root 404 for all unmatched URLs (no site shell; M6)
         ├── robots.ts                          # Disallows /keystatic* & /api/keystatic* (M6)
         └── sitemap.ts                         # Excludes CMS routes (M6)
 ```
