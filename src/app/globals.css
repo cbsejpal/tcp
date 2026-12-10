@@ -72,7 +72,8 @@ body {
   padding: 0.5rem 1rem;
 }
 
-[data-rehype-pretty-code-title] + [data-code-block] pre {
+[data-rehype-pretty-code-title] + [data-code-block] pre,
+[data-rehype-pretty-code-title] + [data-mermaid-diagram] {
   border-top-left-radius: 0;
   border-top-right-radius: 0;
 }

@@ -12,6 +12,7 @@ import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 import { Callout } from "@/components/Callout";
 import { CopyCodeButton } from "@/components/CopyCodeButton";
+import { Mermaid } from "@/components/Mermaid";
 
 /**
  * Server-side MDX renderer (build-time SSG).
@@ -19,7 +20,7 @@ import { CopyCodeButton } from "@/components/CopyCodeButton";
  * - rehype-slug: heading ids matching extractHeadings() in src/lib/blog/posts.ts.
  * - rehype-pretty-code: build-time dual-theme Shiki highlighting + CopyCodeButton.
  * - Callout: server-rendered note/tip/warning/tradeoff blocks.
- * Mermaid arrives in the next M5 slice.
+ * - Mermaid: lazy client-side SVG rendering for fenced ```mermaid blocks.
  */
 export const prettyCodeOptions: RehypePrettyCodeOptions = {
   theme: {
@@ -123,10 +124,18 @@ const components = {
     children,
     "data-raw": dataRaw,
     ...props
-  }: ComponentPropsWithoutRef<"pre"> & { "data-raw"?: string }) => {
-    const isShiki = "data-theme" in props;
+  }: ComponentPropsWithoutRef<"pre"> & {
+    "data-raw"?: string;
+    "data-language"?: string;
+  }) => {
     const rawCode =
       typeof dataRaw === "string" ? dataRaw : extractPlainText(children);
+    // Route fenced ```mermaid blocks to the lazy client Mermaid renderer.
+    // Shiki tokens are discarded on the server; optional title captions remain intact.
+    if (props["data-language"] === "mermaid") {
+      return <Mermaid chart={rawCode} />;
+    }
+    const isShiki = "data-theme" in props;
     // Shiki <pre> lives inside <figure data-rehype-pretty-code-figure>, which
     // owns vertical margin; horizontal padding lives on [data-line] so line
     // highlights span edge-to-edge. Wrapping in [data-code-block] keeps
