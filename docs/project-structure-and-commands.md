@@ -103,6 +103,7 @@ Next.js App Router uses **file-system routing**: folder paths map to URLs, and r
 | Path | Purpose | Java / AWS Mental Model |
 | :--- | :--- | :--- |
 | [`scripts/verify-smoke.mjs`](../scripts/verify-smoke.mjs) | Zero-dependency Node script using native `fetch` to verify `/` and `/api/health` locally or against a live Amplify URL via `BASE_URL=https://... npm run verify:smoke`. | Lightweight integration smoke check. |
+| [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) | GitHub Actions safety gate on every push to `main` and every PR (Node 24 to match Amplify cloud builds, read-only token, superseded runs cancelled). Runs `npm ci`, then `check:content`, `lint`, `typecheck`, `test`, `build`. Needs no secrets. | CodeBuild/Jenkins verify stage (`mvn verify`). |
 | [`scripts/check-content.ts`](../scripts/check-content.ts) | Content gate. Imports the loader with relative `.ts` imports (no `@/` alias, since plain Node does not resolve it), so `package.json` sets `"type": "module"` and `tsconfig.json` sets `allowImportingTsExtensions`. | Build-time validation step in CI. |
 
 ### Static Assets (`public/`)
