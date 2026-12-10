@@ -21,6 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ...[...navLinks, ...footerLinks].map((link) => link.href),
       "/tags",
       ...tagPaths,
+      "/newsletter",
     ],
     posts,
   });

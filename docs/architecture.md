@@ -73,9 +73,10 @@ flowchart LR
 ### Layer 4 — Provider-Agnostic Newsletter & Syndication
 - **RSS (`/rss.xml`):** Statically generated RSS 2.0 feed containing post summaries (title, permalink, description), publication dates, and topic categories under the anonymous **The Cloud Pundit** brand, with no author element. Full post HTML in the feed is a long-term optional nice-to-have: it needs a second MDX-to-HTML pipeline because `MdxContent` is an async server component with custom components (`Callout`, `Mermaid`, code blocks).
 - **Zero-SDK Subscription Component (`NewsletterForm.tsx`):**
-  - Mode 1 (`NEXT_PUBLIC_NEWSLETTER_ACTION_URL`): Plain HTML `<form method="post">` with configurable email field name and optional hidden fields — compatible with Kit, Buttondown, Beehiiv, Brevo, or a future self-hosted AWS API Gateway + Lambda + SES endpoint.
+  - Mode 1 (`NEXT_PUBLIC_NEWSLETTER_ACTION_URL`): Plain HTML `<form method="post" target="_blank">` (the provider's confirmation page opens in a new tab) with configurable email field name and optional hidden fields — compatible with Kit, Buttondown, Beehiiv, Brevo, or a future self-hosted AWS API Gateway + Lambda + SES endpoint.
   - Mode 2 (`NEXT_PUBLIC_NEWSLETTER_EXTERNAL_URL`): Clean hosted signup button fallback.
-  - Always includes a direct `/rss.xml` subscription option.
+  - Mode 3 (neither set): `rss-only`, an "Email updates coming soon" state with the feed link.
+  - Always includes a direct `/rss.xml` subscription option (a plain `<a>`, since the feed is a route handler, not a page).
   - **CAN-SPAM Privacy Rule:** Never use a home address in newsletter footer settings; choose a provider offering a free substitute P.O. Box and send from `@thecloudpundit.com`.
 
 ---
