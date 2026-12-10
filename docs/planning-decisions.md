@@ -54,6 +54,18 @@
      - **Future AWS-native option:** Swap `NEXT_PUBLIC_NEWSLETTER_ACTION_URL` to a self-hosted API Gateway + Lambda + SES endpoint with zero frontend changes.
    - **Physical Mailing Address Guardrail:** Never use a personal home address in newsletter footers — use a provider offering a free substitute compliance address (Kit or Buttondown) and send from `@thecloudpundit.com`.
    - Confirm **WHOIS privacy** is enabled on `thecloudpundit.com`, and detach the custom domain from Hashnode once Amplify DNS cutover completes.
+4. **Privacy-First Web Analytics — Umami Cloud Default behind `<Analytics />` (`Last verified: 2026-12-09`):**
+   - Keep `<Analytics />` (`M6` slice 7) 100% **site-agnostic and provider-agnostic** (env-var-driven `<Script>` wrapper rendered only in `(site)/layout.tsx` in production, omitted in `(cms)` and `next dev`, `0` SSR compute, zero vendor npm SDK) so swapping providers takes only an env-var change.
+   - **Initial default — Umami Cloud (Free Hobby):** `$0/mo`, `100K` events/mo, `1` website (clean per-site isolation), `6`-month unsampled retention, cookieless (no GDPR banner), `~2 KB` script, UTM campaign tracking (useful for `M7` syndication & newsletter attribution), pauses cleanly on overage, and open-source self-hostable later (`$20/mo` Pro adds `1M` events, `2`-yr retention, API).
+   - **Verified alternatives:**
+     - **Cloudflare Web Analytics:** `$0/mo` unlimited pageviews, cookieless, up to `10` non-proxied sites, Core Web Vitals + GraphQL API, `6`-month retention (~7d raw, ~10% sampled after); omits custom events and UTMs. Easy swap behind `<Analytics />`.
+     - **PostHog:** `$0/mo` up to `1M` events/mo (`1` project, `1`-year retention, free Query API at `2,400 req/hr`, hard stop on Free), but adds `~45–55 KB` gzipped `posthog-js` and must **never** be proxied through Next.js rewrites on Amplify Basic (would burn the `5` vCPU-hr compute pool).
+     - **CloudWatch RUM:** `$1.00 / 100K` events, DevOps-focused — skipped for blog stats.
+   - **Views vs. Likes on Amplify Basic:** Never store per-pageview counters in Amplify Gen 3 Managed Postgres Basic (`100` BCU-hrs/mo) — every reader/bot hit would wake Postgres. Optional **public Likes** (`public.post_likes` + `SECURITY DEFINER` `post_like_count()` RPC) are deferred as a nice-to-have in `M6b` because they piggyback on the same lazy `IntersectionObserver` fetch as `<Comments />` and only write on authenticated user clicks.
+5. **Static Search (`/search-index.json` vs. Pagefind), Related Posts & 301 Redirects:**
+   - **Search (`M6` slice 4):** Keep a pure TypeScript `force-static` `/search-index.json` route reading `posts.ts` (works natively in `next dev`, zero postbuild CLI/WASM pipeline on Amplify Gen 3, ~10–30 KB gzipped for hundreds of posts). Defer **Pagefind** unless the site grows past ~500–1,000 posts.
+   - **Related Posts (`M5` slice 5):** Compute top 3 related posts purely at build time from shared `tags`/`series` (`0` DB/runtime cost).
+   - **301 Redirects:** Whenever a published post slug is renamed, add a permanent `301` rule in `next.config.ts` `redirects()` to preserve SEO equity.
 
 ---
 
