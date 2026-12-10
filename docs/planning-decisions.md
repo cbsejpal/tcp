@@ -64,7 +64,7 @@
    - **Views vs. Likes on Amplify Basic:** Never store per-pageview counters in Amplify Gen 3 Managed Postgres Basic (`100` BCU-hrs/mo) — every reader/bot hit would wake Postgres. Optional **public Likes** (`public.post_likes` + `SECURITY DEFINER` `post_like_count()` RPC) are deferred as a nice-to-have in `M6b` because they piggyback on the same lazy `IntersectionObserver` fetch as `<Comments />` and only write on authenticated user clicks.
 5. **Static Search (`/search-index.json` vs. Pagefind), Related Posts & 301 Redirects:**
    - **Search (`M6` slice 4):** Keep a pure TypeScript `force-static` `/search-index.json` route reading `posts.ts` (works natively in `next dev`, zero postbuild CLI/WASM pipeline on Amplify Gen 3, ~10–30 KB gzipped for hundreds of posts). Defer **Pagefind** unless the site grows past ~500–1,000 posts.
-   - **Related Posts (`M5` slice 5):** Compute top 3 related posts purely at build time from shared `tags`/`series` (`0` DB/runtime cost).
+   - **Related Posts (`M5` slice 5):** Compute top 3 related posts purely at build time from shared `tags` count (ties: newest `pubDate`, then slug; `0` DB/runtime cost). Series are not scored because `SeriesNav` already links them.
    - **301 Redirects:** Whenever a published post slug is renamed, add a permanent `301` rule in `next.config.ts` `redirects()` to preserve SEO equity.
 
 ---

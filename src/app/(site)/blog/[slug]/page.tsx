@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MdxContent } from "@/components/MdxContent";
+import { PostNav } from "@/components/PostNav";
 import { SeriesNav } from "@/components/SeriesNav";
 import { TableOfContents } from "@/components/TableOfContents";
+import { getAdjacentPosts } from "@/lib/blog/navigation";
 import { getAllPosts, getPostBySlug, getSeriesPosts } from "@/lib/blog/posts";
 import { formatIsoDate } from "@/lib/format-date";
 
@@ -34,6 +36,7 @@ export default async function BlogPostPage({
   const seriesPosts = frontmatter.series
     ? getSeriesPosts(frontmatter.series)
     : [];
+  const { older, newer } = getAdjacentPosts(getAllPosts(), post.slug);
 
   return (
     <article>
@@ -88,6 +91,7 @@ export default async function BlogPostPage({
           )}
           <TableOfContents headings={headings} variant="inline" />
           <MdxContent source={content} />
+          <PostNav older={older} newer={newer} />
         </div>
         <div className="xl:col-start-3 xl:max-w-64 xl:pr-6">
           <TableOfContents headings={headings} variant="sidebar" />
